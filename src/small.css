@@ -1,0 +1,125 @@
+@media (max-aspect-ratio: 1/1), (max-width: 680px) and (max-aspect-ratio: 6/5) {
+  :root {
+    --u: min(.088vw, .104dvh);
+    --header: 16dvh;
+    --button: max(46px, calc(70 * var(--u)));
+  }
+  .hud {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 1fr auto;
+    padding: 1.5dvh 4.5vw 0;
+    gap: 1dvh;
+    height: auto;
+  }
+  h1 { font-size: min(4.6vw, 4.6dvh); }
+  nav .round-button { font-size: min(6.5vw, 6.5dvh); }
+  .resources { grid-column: 1/-1; grid-row: 2; justify-self: center; font-size: min(3vw, 2.8dvh); }
+  .landscape { background-size: auto, auto, auto 100%; background-position: center, center, 4% center; }
+  .heading { height: min(9vw, 9dvh); }
+  .squad-row .heading { height: min(11vw, 10dvh); }
+  .heading h2 { font-size: min(3.9vw, 3.6dvh); }
+  .direction { font-size: 1.5vw; }
+  .controls { margin-top: 5dvh; }
+  .action { font-size: max(16px, calc(25 * var(--u))); }
+  .battle { font-size: max(19px, calc(32 * var(--u))); height: max(50px, calc(77 * var(--u))); }
+  .slot:first-child .tip { left: 0; transform: none; }
+  .slot:last-child .tip { right: 0; left: auto; transform: none; }
+  .slot:is(:first-child,:last-child) .tip::before { display: none; }
+}
+@media (max-width: 940px) {
+  .library { grid-template-columns: 1fr; }
+  .dialog { padding: 1.6em 1.25em; }
+  .dialog h2 { font-size: 1.25em; margin-left: .6em; margin-right: .6em; }
+  .filters { gap: .42em; }
+  .filters .mini { padding: .48em .7em; font-size: .75em; min-width: 3em; }
+  .close { font-size: 1.8em; right: .4em; top: .4em; }
+}
+@media (max-width: 680px) and (max-aspect-ratio: 6/5) {
+  :root {
+    --card: min(17.4vw, 11dvh);
+    --gap: 1.8vw;
+    --board: 94vw;
+    --button: 42px;
+  }
+  .hud { padding: max(10px, env(safe-area-inset-top)) 3.5vw 0; gap: 1.6dvh; }
+  h1 { font-size: min(5.2vw, 3.7dvh); }
+  nav { gap: 1.8vw; }
+  nav .round-button { font-size: clamp(31px, 8.7vw, 46px); }
+  .resources { width: 100%; font-size: clamp(15px, 4.15vw, 20px); justify-content: space-around; padding: 0; }
+  .resources>span { padding: 0; flex: 1; justify-content: center; }
+  .resources>span:first-child { flex: 1.5; }
+  .resources>span:nth-child(2) { flex: 1.18; }
+  .board { padding-bottom: max(15px, env(safe-area-inset-bottom)); }
+  .heading, .squad-row .heading { height: clamp(34px, 6.8dvh, 78px); }
+  .heading i { width: 1em; margin: 0 .17em; }
+  .heading h2 { font-size: clamp(17px, 4.8vw, 26px); }
+  .direction { font-size: clamp(8px, 2.2vw, 11px); bottom: auto; }
+  .lineup { justify-content: center; }
+  .shop-row .lineup {
+    --wide: min(28.4vw, 14.45dvh);
+    display: flex;
+    flex-wrap: wrap;
+    gap: min(3.5vw, 1.7dvh);
+    row-gap: min(8.5vw, 4.45dvh);
+    padding-bottom: calc(var(--wide) * .19);
+    max-width: calc(3.4 * var(--wide));
+    margin-inline: auto;
+  }
+  .shop-row .slot { width: var(--wide); }
+  .squad-row .card-stats { font-size: 15cqi; }
+  .squad-row .unit-card { --name-scale: 14cqi; }
+  .lock { display: none; }
+  .frozen .lock { display: flex; }
+  .controls { gap: 1.6vw; margin-top: clamp(18px, 3.8dvh, 50px); }
+  .action {
+    font-size: clamp(12px, 3.18vw, 18px);
+    flex: 1;
+    gap: .36em;
+    min-width: 0;
+    padding: 0 .5em;
+    height: clamp(39px, 6.2dvh, 55px);
+    border-radius: 9px;
+    border-width: 1.5px;
+  }
+  .action .cost { border: none; padding-left: .1em; }
+  .reroll { flex: 1.3; }
+  .battle { font-size: clamp(14px, 3.6vw, 20px); flex: 1.2; }
+  .arena .action { min-width: 0; font-size: 3.7vw; }
+  .arena .speed { flex: .5; }
+  .notice { padding: .28em .58em; }
+  .slot.selected .tip {
+    position: fixed;
+    width: min(310px, 86vw);
+    top: auto;
+    bottom: 38dvh;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 17px;
+    z-index: 20;
+  }
+  .slot.selected .tip::before { display: none; }
+  .slot.selected .card-button { filter: drop-shadow(0 0 3px #ffe289); }
+  .library { gap: 1em; padding: .85em .15em; font-size: .92em; }
+  .library article { gap: .75em; }
+  .library .preview-card { width: 5.5em; }
+  .dialog { padding: 1.6em 1em; }
+  .instructions .icon { height: 1.5em; width: 1.5em; }
+  .instructions section { gap: .68em; }
+  .outcome h2 { font-size: 1.7em; }
+  .tip { display: none; }
+}
+@media (min-aspect-ratio: 2/3) and (max-aspect-ratio: 6/5) and (max-width: 680px) {
+  :root { --card: min(17.4vw, 14dvh); }
+  .shop-row .lineup { --wide: var(--card); gap: var(--gap); max-width: none; flex-wrap: nowrap; }
+  .shop-row .slot { flex: none; }
+}
+@media (max-height: 540px) and (min-aspect-ratio: 6/5) {
+  .direction { font-size: calc(15 * var(--u)); }
+  .tip { width: 195px; font-size: 13px; }
+  .round-button { font-size: max(26px, 5.6dvh); }
+  .action { font-size: max(11px, 2.65dvh); }
+  .battle { font-size: max(14px, 3.3dvh); }
+  .notice { padding: .2em .6em; }
+  .mobile-unit { width: min(65vw, 25em); }
+  .mobile-unit .preview-card { display: none; }
+}

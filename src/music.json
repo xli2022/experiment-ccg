@@ -1,0 +1,18 @@
+{
+  "shop": {
+    "path": "music/Lobby.mp3",
+    "seconds": 132.414,
+    "loop": true,
+    "volume": 0.2,
+    "loopStart": 0.0251,
+    "loopEnd": 132.4389
+  },
+  "battle": {
+    "path": "music/Arena1.mp3",
+    "volume": 0.2,
+    "loop": true,
+    "seconds": 120.686,
+    "loopStart": 0.0251,
+    "loopEnd": 120.7108
+  }
+}

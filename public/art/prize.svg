@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 156">
+  <g fill="#ffbd30" stroke="#261e2c" stroke-width="5" stroke-linejoin="round">
+    <g id="wheat">
+      <path d="M126 123Q95 112 53 67" fill="none"/>
+      <path d="M63 77Q39 76 20 39Q61 39 63 77Z"/>
+      <path d="M80 91Q51 59 75 27Q92 56 80 91Z"/>
+      <path d="M101 109Q78 85 103 55Q121 92 101 109Z"/>
+      <path d="M77 92Q59 109 19 83Q45 68 77 92Z"/>
+      <path d="M101 110Q84 140 44 117Q77 95 101 110Z"/>
+      <path d="M133 124Q116 151 78 145Q98 120 133 124Z"/>
+      <path d="m35 5 3 9 10 3-10 3-3 10-3-10-9-3 9-3Z" stroke="none" fill="#d2602a"/>
+    </g>
+    <use href="#wheat" transform="translate(340) scale(-1 1)"/>
+    <path d="m169 3 21 19 29-4 5 28 24 14-11 27 6 24-26 8-16 25-30-9-25 14-19-25-28-7 4-30-13-23 27-15 3-27 29 1Z"/>
+    <circle cx="169" cy="75" r="51" fill="#302339"/>
+  </g>
+</svg>

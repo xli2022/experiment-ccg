@@ -1,0 +1,140 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { asset } from './assets.ts'
+import { Icon } from './Icons.tsx'
+import { roster } from './units.ts'
+import type { Battle, Outcome } from './battle.ts'
+import { rivalName, score, GOAL, type Run } from './game.ts'
+import { participants, playback } from './scene/playback.ts'
+
+type Props = {
+  battle: Battle
+  round: number
+  onFinish: () => void
+  audio: boolean
+  motion: boolean
+  paused: boolean
+  setPaused: (paused: boolean) => void
+  speed: number
+  changeSpeed: () => void
+  blocked: boolean
+  opponent?: string
+}
+
+function Team({ name, count }: { name: string; count: number }) {
+  return <div className="army">
+    <span aria-label={`${count} remaining`} className="remaining">
+      {Array.from({ length: 5 }, (_, i) => <i key={i} className={i < count ? 'alive' : ''}/>)}
+    </span>
+    <span>{name}</span>
+  </div>
+}
+
+export function Arena({ battle, round, onFinish, audio, motion, paused, setPaused, speed, changeSpeed, blocked, opponent }: Props) {
+  const [beat, setBeat] = useState({ step: -1, hit: false })
+  const [failed, setFailed] = useState(false)
+  const [attempt, retry] = useState(0)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const options = useRef({ audio, motion, speed, stopped: false, onFinish })
+  options.current = { audio, motion, speed, stopped: blocked || paused, onFinish }
+  const fighters = useMemo(() => Array.from(participants(battle).values()), [battle])
+  const { step, hit } = beat
+  const frame = battle.frames[Math.max(0, step)]
+  const previous = battle.frames[step - 1]
+  const current = hit || !previous ? frame : previous
+  const alive = (side: number) => current.lines[side].filter(u => u.health > 0).length
+
+  useEffect(() => {
+    try {
+      return playback(canvas.current!, battle, () => options.current,
+        (step, hit) => setBeat({ step, hit }), () => setFailed(true))
+    } catch (error) {
+      console.error(error)
+      setFailed(true)
+    }
+  }, [battle, attempt])
+
+  return <main className="arena" aria-label="Battlefield">
+    <canvas className="world" ref={canvas} key={attempt} aria-label="3D combat"/>
+    <div className="field-shade"/>
+    <div className="matchup">
+      <Team name="Your Squad" count={alive(0)}/>
+      <Icon name="swords"/>
+      <Team name={opponent ?? rivalName(round)} count={alive(1)}/>
+    </div>
+    {fighters.map(({unit, side}) => {
+      const u = current.lines[side].find(f => f.key === unit.key) ?? unit
+      const old = previous?.lines[side].find(f => f.key === unit.key)
+      const health = old ? u.health - old.health : 0
+      const power = old ? u.attack - old.attack : 0
+      const change = health || power
+      const name = roster[u.id].name + (u.echo ? ' copy' : '')
+      const maximum = Math.max(unit.health, u.health, ...battle.frames.slice(0, step).map(f =>
+        f.lines[side].find(v => v.key === u.key)?.health ?? 0))
+      return <div key={unit.key} data-key={unit.key} className={`marker side-${side}`} title={name}
+        aria-label={`${side ? 'Enemy' : 'Allied'} ${name}, ${u.attack} attack, ${Math.max(0, u.health)} health`}>
+        <div className="tag">
+          <span><Icon name="sword"/>{u.attack}</span><span><Icon name="heart"/>{Math.max(0, u.health)}</span>
+          <div className="life" style={{ backgroundSize: `${100 / Math.min(maximum, 12)}% 100%` }}><i style={{ width: Math.max(0, 100 * u.health / maximum) + '%' }}/></div>
+        </div>
+        <div className={`change ${change > 0 ? 'gain' : ''}`}>
+          {!!change && <>{change > 0 ? '+' : '−'}{Math.abs(change)}{!health && <Icon name="sword"/>}</>}
+        </div>
+      </div>
+    })}
+    {failed ? <div className="field-error">
+      <p>Couldn’t load the 3D field. Check WebGL 2 support and the game files, or skip to the result.</p>
+      <button className="mini" onClick={() => { setFailed(false); setPaused(false); setBeat({step:-1,hit:false}); retry(attempt + 1) }}>Retry</button>
+    </div> : step < 0 && <div className="preparing" role="status">Preparing the battlefield…</div>}
+    <div className="playbyplay" aria-live="polite">
+      <strong>{frame.notes[0]}</strong>
+      {frame.notes.length > 1 && <small>{frame.notes.slice(1).join('  ·  ')}</small>}
+    </div>
+    <div className="controls">
+      <button className="action" disabled={failed} onClick={() => setPaused(!paused)}><Icon name={paused ? 'play' : 'pause'}/>{paused ? 'Resume' : 'Pause'}</button>
+      <button className="action speed" disabled={failed} aria-label={`Battle speed ${speed}x`} onClick={changeSpeed}>{speed}×</button>
+      <button className="action" onClick={onFinish}>Skip<Icon name="skip"/></button>
+    </div>
+  </main>
+}
+
+const titles = { win: 'Victory', loss: 'Defeat', draw: 'Draw' }
+type ResultProps = {
+  run: Run
+  battle: Battle
+  proceed: () => void
+  opponent?: string
+}
+
+export function Result({ run, battle, proceed, opponent }: ResultProps) {
+  const [history, setHistory] = useState(false)
+  const { outcome, frames } = battle
+  const { lives, wins, finished } = score(run, outcome)
+  const title = !finished ? titles[outcome] : lives ? 'Champion' : 'Run Over'
+  const summary: Record<Outcome, string> = {
+    win: finished ? 'Five trophies won. The crown is yours!' : 'Your squad earned a trophy.',
+    loss: finished ? 'Your squad lost its last life.' : 'Your squad lost one life.',
+    draw: 'No trophy awarded. No life lost.',
+  }
+  const other = opponent ?? rivalName(run.round)
+  const next = finished ? 'New Run' : 'Next Round'
+  return <div className="scrim result">
+    <section className={'dialog outcome ' + outcome} role="dialog" aria-label={title}>
+      <div className="award" aria-hidden="true">
+        <img src={asset('art/prize.svg')} alt=""/>
+        <Icon name={outcome === 'win' ? 'trophy' : outcome === 'loss' ? 'heart' : 'swords'}/>
+      </div>
+      <div className="family">Round {run.round} · {other}</div>
+      <h2>{title}</h2>
+      <p>{summary[outcome]}</p>
+      <div className="tally">
+        <span><Icon name="trophy"/>{wins} / {GOAL}</span>
+        <span><Icon name="heart"/>{lives}</span>
+      </div>
+      <button className="text-button" onClick={()=>setHistory(!history)}>{history ? 'Hide battle log' : 'View battle log'}</button>
+      {history && <ol className="history">
+        {frames.slice(1,-1).map((frame, i) => <li key={i}>{frame.notes.join(' · ')}</li>)}
+      </ol>}
+      <button className="action primary" autoFocus onClick={proceed}>{next}</button>
+    </section>
+  </div>
+}

@@ -1,0 +1,790 @@
+{
+  "Footman": {
+    "ready": {
+      "file": "footman_ready.mp3",
+      "volume": 1,
+      "seconds": 1.25
+    },
+    "attack": {
+      "file": "footman_attack.mp3",
+      "volume": 0.1,
+      "seconds": 0.86
+    },
+    "hit": {
+      "file": "footman_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.433
+    },
+    "die": {
+      "file": "footman_die.mp3",
+      "volume": 0.1,
+      "seconds": 1.5
+    }
+  },
+  "Archer": {
+    "ready": {
+      "file": "archer_ready.mp3",
+      "volume": 1,
+      "seconds": 1.542
+    },
+    "attack": {
+      "file": "archer_attack.mp3",
+      "volume": 0.1,
+      "seconds": 0.84
+    },
+    "hit": {
+      "file": "archer_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.256
+    },
+    "die": {
+      "file": "archer_die.mp3",
+      "volume": 0.1,
+      "seconds": 0.74
+    }
+  },
+  "Boomerang": {
+    "ready": {
+      "file": "boomerang_ready.mp3",
+      "volume": 1,
+      "seconds": 1.778
+    },
+    "attack": {
+      "file": "boomerang_attack.mp3",
+      "volume": 0.1,
+      "seconds": 1.5
+    },
+    "hit": {
+      "file": "boomerang_hit.mp3",
+      "volume": 0.1,
+      "seconds": 0.677
+    },
+    "die": {
+      "file": "boomerang_die.mp3",
+      "volume": 0.1,
+      "seconds": 0.64
+    }
+  },
+  "DarkMage": {
+    "ready": {
+      "file": "dark_mage_ready.mp3",
+      "volume": 1,
+      "seconds": 2.5
+    },
+    "attack": {
+      "file": "dark_mage_attack.mp3",
+      "volume": 0.1,
+      "seconds": 1.32
+    },
+    "hit": {
+      "file": "dark_mage_hit.mp3",
+      "volume": 0.3,
+      "seconds": 1.257
+    },
+    "die": {
+      "file": "dark_mage_die.mp3",
+      "volume": 0.1,
+      "seconds": 2.875
+    }
+  },
+  "IceMage": {
+    "ready": {
+      "file": "ice_mage_ready.mp3",
+      "volume": 1,
+      "seconds": 1.021
+    },
+    "attack": {
+      "file": "ice_mage_attack.mp3",
+      "volume": 0.1,
+      "seconds": 1.41
+    },
+    "hit": {
+      "file": "ice_mage_hit.mp3",
+      "volume": 0.3,
+      "seconds": 1.204
+    },
+    "die": {
+      "file": "ice_mage_die.mp3",
+      "volume": 0.1,
+      "seconds": 1.021
+    }
+  },
+  "Valkyrie": {
+    "ready": {
+      "file": "valkyrie_ready.mp3",
+      "volume": 1,
+      "seconds": 1.922
+    },
+    "attack": {
+      "file": "valkyrie_attack.mp3",
+      "volume": 0.1,
+      "seconds": 0.94
+    },
+    "hit": {
+      "file": "valkyrie_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.263
+    },
+    "die": {
+      "file": "valkyrie_die.mp3",
+      "volume": 0.1,
+      "seconds": 0.875
+    }
+  },
+  "Blunderbuss": {
+    "ready": {
+      "file": "blunderbuss_ready.mp3",
+      "volume": 1,
+      "seconds": 3.319
+    },
+    "attack": {
+      "file": "blunderbuss_attack.mp3",
+      "volume": 0.1,
+      "seconds": 1
+    },
+    "hit": {
+      "file": "blunderbuss_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.976
+    },
+    "die": {
+      "file": "blunderbuss_die.mp3",
+      "volume": 0.1,
+      "seconds": 0.6
+    }
+  },
+  "Cleric": {
+    "ready": {
+      "file": "cleric_ready.mp3",
+      "volume": 1,
+      "seconds": 2.875
+    },
+    "attack": {
+      "file": "cleric_attack.mp3",
+      "volume": 0.1,
+      "seconds": 1.39
+    },
+    "hit": {
+      "file": "cleric_hit.mp3",
+      "volume": 0.3,
+      "seconds": 1.5
+    },
+    "die": {
+      "file": "cleric_die.mp3",
+      "volume": 0.1,
+      "seconds": 2
+    }
+  },
+  "Knight": {
+    "ready": {
+      "file": "knight_ready.mp3",
+      "volume": 1,
+      "seconds": 1.729
+    },
+    "attack": {
+      "file": "knight_attack.mp3",
+      "volume": 0.1,
+      "seconds": 1.06
+    },
+    "hit": {
+      "file": "knight_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.881
+    },
+    "die": {
+      "file": "knight_die.mp3",
+      "volume": 0.1,
+      "seconds": 1.71
+    }
+  },
+  "GriffinRider": {
+    "ready": {
+      "file": "griffin_rider_ready.mp3",
+      "volume": 1,
+      "seconds": 1.729
+    },
+    "attack": {
+      "file": "griffin_rider_attack.mp3",
+      "volume": 0.1,
+      "seconds": 0.76
+    },
+    "hit": {
+      "file": "griffin_rider_hit.mp3",
+      "volume": 0.15,
+      "seconds": 1.017
+    },
+    "die": {
+      "file": "griffin_rider_die.mp3",
+      "volume": 0.1,
+      "seconds": 1
+    }
+  },
+  "FireMage": {
+    "ready": {
+      "file": "fire_mage_ready.mp3",
+      "volume": 1,
+      "seconds": 1.896
+    },
+    "attack": {
+      "file": "fire_mage_attack.mp3",
+      "volume": 0.1,
+      "seconds": 1.24
+    },
+    "hit": {
+      "file": "fire_mage_hit.mp3",
+      "volume": 0.3,
+      "seconds": 1.229
+    },
+    "die": {
+      "file": "fire_mage_die.mp3",
+      "volume": 0.1,
+      "seconds": 0.667
+    }
+  },
+  "Sniper": {
+    "ready": {
+      "file": "sniper_ready.mp3",
+      "volume": 1,
+      "seconds": 2.083
+    },
+    "attack": {
+      "file": "sniper_attack.mp3",
+      "volume": 0.1,
+      "seconds": 1
+    },
+    "hit": {
+      "file": "sniper_hit.mp3",
+      "volume": 0.2,
+      "seconds": 1.585
+    },
+    "die": {
+      "file": "sniper_die.mp3",
+      "volume": 0.1,
+      "seconds": 1
+    }
+  },
+  "Boomwalker": {
+    "ready": {
+      "file": "boomwalker_ready.mp3",
+      "volume": 1,
+      "seconds": 2.5
+    },
+    "attack": {
+      "file": "boomwalker_attack.mp3",
+      "volume": 0.1,
+      "seconds": 0.153
+    },
+    "hit": null,
+    "die": {
+      "file": "boomwalker_die.mp3",
+      "volume": 0.3,
+      "seconds": 1.32
+    }
+  },
+  "Burstbot": {
+    "ready": {
+      "file": "burstbot_ready.mp3",
+      "volume": 1,
+      "seconds": 1.5
+    },
+    "attack": {
+      "file": "burstbot_attack.mp3",
+      "volume": 0.1,
+      "seconds": 0.115
+    },
+    "hit": {
+      "file": "burstbot_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.75
+    },
+    "die": {
+      "file": "burstbot_die.mp3",
+      "volume": 0.1,
+      "seconds": 1
+    }
+  },
+  "Slicebot": {
+    "ready": {
+      "file": "slicebot_ready.mp3",
+      "volume": 1,
+      "seconds": 0.969
+    },
+    "attack": {
+      "file": "slicebot_attack.mp3",
+      "volume": 0.1,
+      "seconds": 0.449
+    },
+    "hit": {
+      "file": "slicebot_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.462
+    },
+    "die": {
+      "file": "slicebot_die.mp3",
+      "volume": 0.1,
+      "seconds": 1
+    }
+  },
+  "Firespout": {
+    "ready": {
+      "file": "firespout_ready.mp3",
+      "volume": 1,
+      "seconds": 1.541
+    },
+    "attack": {
+      "file": "firespout_attack.mp3",
+      "volume": 0.1,
+      "seconds": 1.67
+    },
+    "hit": {
+      "file": "firespout_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.978
+    },
+    "die": {
+      "file": "firespout_die.mp3",
+      "volume": 0.1,
+      "seconds": 0.921
+    }
+  },
+  "Sentry": {
+    "ready": {
+      "file": "sentry_ready.mp3",
+      "volume": 1,
+      "seconds": 1.292
+    },
+    "attack": {
+      "file": "sentry_fixed_attack.mp3",
+      "volume": 0.1,
+      "seconds": 0.832
+    },
+    "hit": {
+      "file": "sentry_fixed_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.636
+    },
+    "die": {
+      "file": "sentry_die.mp3",
+      "volume": 0.1,
+      "seconds": 1
+    }
+  },
+  "Beamdrone": {
+    "ready": {
+      "file": "beamdrone_ready.mp3",
+      "volume": 1,
+      "seconds": 1.875
+    },
+    "attack": {
+      "file": "beamdrone_attack.mp3",
+      "volume": 0.1,
+      "seconds": 1.361
+    },
+    "hit": {
+      "file": "beamdrone_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.909
+    },
+    "die": {
+      "file": "beamdrone_die.mp3",
+      "volume": 0.1,
+      "seconds": 1.158
+    }
+  },
+  "Arclight": {
+    "ready": {
+      "file": "arclight_ready.mp3",
+      "volume": 1,
+      "seconds": 1.688
+    },
+    "attack": {
+      "file": "arclight_attack.mp3",
+      "volume": 0.1,
+      "seconds": 1.234
+    },
+    "hit": {
+      "file": "arclight_hit.mp3",
+      "volume": 0.3,
+      "seconds": 1.46
+    },
+    "die": {
+      "file": "arclight_die.mp3",
+      "volume": 0.1,
+      "seconds": 1.24
+    }
+  },
+  "Fixomatic": {
+    "ready": {
+      "file": "fixomatic_ready.mp3",
+      "volume": 1,
+      "seconds": 1.479
+    },
+    "attack": {
+      "file": "fixomatic_attack.mp3",
+      "volume": 0.1,
+      "seconds": 1.216
+    },
+    "hit": {
+      "file": "fixomatic_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.8
+    },
+    "die": {
+      "file": "fixomatic_die.mp3",
+      "volume": 0.1,
+      "seconds": 1
+    }
+  },
+  "Plasmodrone": {
+    "ready": {
+      "file": "plasmodrone_ready.mp3",
+      "volume": 1,
+      "seconds": 1.106
+    },
+    "attack": {
+      "file": "plasmodrone_attack.mp3",
+      "volume": 0.1,
+      "seconds": 0.629
+    },
+    "hit": {
+      "file": "plasmodrone_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.629
+    },
+    "die": {
+      "file": "plasmodrone_die.mp3",
+      "volume": 0.1,
+      "seconds": 1.5
+    }
+  },
+  "Piercebot": {
+    "ready": {
+      "file": "piercebot_ready.mp3",
+      "volume": 1,
+      "seconds": 1.563
+    },
+    "attack": {
+      "file": "piercebot_attack.mp3",
+      "volume": 0.2,
+      "seconds": 1.149
+    },
+    "hit": {
+      "file": "piercebot_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.927
+    },
+    "die": {
+      "file": "piercebot_die.mp3",
+      "volume": 0.1,
+      "seconds": 1.5
+    }
+  },
+  "DarkGolem": {
+    "ready": {
+      "file": "dark_golem_ready.mp3",
+      "volume": 1,
+      "seconds": 2
+    },
+    "attack": {
+      "file": "dark_golem_attack.mp3",
+      "volume": 0.1,
+      "seconds": 1.049
+    },
+    "hit": {
+      "file": "dark_golem_hit.mp3",
+      "volume": 0.3,
+      "seconds": 1.286
+    },
+    "die": {
+      "file": "dark_golem_die.mp3",
+      "volume": 0.1,
+      "seconds": 1.674
+    }
+  },
+  "IceGolem": {
+    "ready": {
+      "file": "ice_golem_ready.mp3",
+      "volume": 1,
+      "seconds": 1.75
+    },
+    "attack": {
+      "file": "ice_golem_attack.mp3",
+      "volume": 0.1,
+      "seconds": 0.792
+    },
+    "hit": {
+      "file": "ice_golem_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.93
+    },
+    "die": {
+      "file": "ice_golem_die.mp3",
+      "volume": 0.1,
+      "seconds": 1.571
+    }
+  },
+  "Alligator": {
+    "ready": {
+      "file": "alligator_ready.mp3",
+      "volume": 1,
+      "seconds": 2.737
+    },
+    "attack": {
+      "file": "alligator_attack.mp3",
+      "volume": 0.1,
+      "seconds": 2.634
+    },
+    "hit": {
+      "file": "alligator_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.884
+    },
+    "die": {
+      "file": "alligator_die.mp3",
+      "volume": 0.1,
+      "seconds": 0.7
+    }
+  },
+  "Squirrel": {
+    "ready": {
+      "file": "squirrel_ready.mp3",
+      "volume": 1,
+      "seconds": 1.485
+    },
+    "attack": {
+      "file": "squirrel_attack.mp3",
+      "volume": 0.1,
+      "seconds": 0.41
+    },
+    "hit": {
+      "file": "squirrel_hit.mp3",
+      "volume": 0.1,
+      "seconds": 0.441
+    },
+    "die": {
+      "file": "squirrel_die.mp3",
+      "volume": 0.1,
+      "seconds": 1.768
+    }
+  },
+  "ShadowWolf": {
+    "ready": {
+      "file": "shadow_wolf_ready.mp3",
+      "volume": 1,
+      "seconds": 1.153
+    },
+    "attack": {
+      "file": "shadow_wolf_attack.mp3",
+      "volume": 0.1,
+      "seconds": 0.993
+    },
+    "hit": {
+      "file": "shadow_wolf_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.51
+    },
+    "die": {
+      "file": "shadow_wolf_die.mp3",
+      "volume": 0.1,
+      "seconds": 0.846
+    }
+  },
+  "DragonPup": {
+    "ready": {
+      "file": "dragon_pup_ready.mp3",
+      "volume": 1,
+      "seconds": 0.795
+    },
+    "attack": {
+      "file": "dragon_pup_attack.mp3",
+      "volume": 0.1,
+      "seconds": 1.278
+    },
+    "hit": {
+      "file": "dragon_pup_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.273
+    },
+    "die": {
+      "file": "dragon_pup_die.mp3",
+      "volume": 0.1,
+      "seconds": 1.207
+    }
+  },
+  "Infector": {
+    "ready": {
+      "file": "infector_ready.mp3",
+      "volume": 1,
+      "seconds": 2
+    },
+    "attack": {
+      "file": "infector_attack.mp3",
+      "volume": 0.1,
+      "seconds": 2
+    },
+    "hit": {
+      "file": "infector_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.601
+    },
+    "die": {
+      "file": "infector_die.mp3",
+      "volume": 0.1,
+      "seconds": 2.485
+    }
+  },
+  "Mushroom": {
+    "ready": {
+      "file": "mushroom_ready.mp3",
+      "volume": 1,
+      "seconds": 0.966
+    },
+    "attack": {
+      "file": "mushroom_attack.mp3",
+      "volume": 0.1,
+      "seconds": 1
+    },
+    "hit": {
+      "file": "mushroom_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.178
+    },
+    "die": {
+      "file": "mushroom_die.mp3",
+      "volume": 0.1,
+      "seconds": 0.932
+    }
+  },
+  "Toad": {
+    "ready": {
+      "file": "toad_ready.mp3",
+      "volume": 1,
+      "seconds": 1.09
+    },
+    "attack": {
+      "file": "toad_attack.mp3",
+      "volume": 0.1,
+      "seconds": 1.175
+    },
+    "hit": {
+      "file": "toad_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.293
+    },
+    "die": {
+      "file": "toad_die.mp3",
+      "volume": 0.1,
+      "seconds": 0.835
+    }
+  },
+  "Spider": {
+    "ready": {
+      "file": "spider_ready.mp3",
+      "volume": 1,
+      "seconds": 0.639
+    },
+    "attack": {
+      "file": "spider_attack.mp3",
+      "volume": 0.1,
+      "seconds": 0.5
+    },
+    "hit": {
+      "file": "spider_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.149
+    },
+    "die": {
+      "file": "spider_die.mp3",
+      "volume": 0.1,
+      "seconds": 0.788
+    }
+  },
+  "SlimeGiant": {
+    "ready": {
+      "file": "slime_giant_ready.mp3",
+      "volume": 1,
+      "seconds": 0.686
+    },
+    "attack": {
+      "file": "slime_giant_attack.mp3",
+      "volume": 0.1,
+      "seconds": 0.695
+    },
+    "hit": {
+      "file": "slime_giant_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.406
+    },
+    "die": {
+      "file": "slime_giant_die.mp3",
+      "volume": 0.1,
+      "seconds": 1.254
+    }
+  },
+  "Treant": {
+    "ready": {
+      "file": "treant_ready.mp3",
+      "volume": 1,
+      "seconds": 1.688
+    },
+    "attack": {
+      "file": "treant_attack.mp3",
+      "volume": 0.1,
+      "seconds": 2
+    },
+    "hit": {
+      "file": "treant_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.333
+    },
+    "die": {
+      "file": "treant_die.mp3",
+      "volume": 0.1,
+      "seconds": 1.967
+    }
+  },
+  "FireDragon": {
+    "ready": {
+      "file": "fire_dragon_ready.mp3",
+      "volume": 1,
+      "seconds": 1.865
+    },
+    "attack": {
+      "file": "fire_dragon_attack.mp3",
+      "volume": 0.1,
+      "seconds": 2.26
+    },
+    "hit": {
+      "file": "fire_dragon_hit.mp3",
+      "volume": 0.3,
+      "seconds": 0.989
+    },
+    "die": {
+      "file": "fire_dragon_die.mp3",
+      "volume": 0.1,
+      "seconds": 2.696
+    }
+  },
+  "IceDragon": {
+    "ready": {
+      "file": "ice_dragon_ready.mp3",
+      "volume": 1,
+      "seconds": 1.696
+    },
+    "attack": {
+      "file": "ice_dragon_attack.mp3",
+      "volume": 0.1,
+      "seconds": 3.5
+    },
+    "hit": {
+      "file": "ice_dragon_hit.mp3",
+      "volume": 0.3,
+      "seconds": 1.23
+    },
+    "die": {
+      "file": "ice_dragon_die.mp3",
+      "volume": 0.1,
+      "seconds": 2.696
+    }
+  }
+}

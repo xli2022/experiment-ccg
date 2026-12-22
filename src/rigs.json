@@ -1,0 +1,1353 @@
+{
+  "Footman": {
+    "scale": 0.0254,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.8,
+      1.3,
+      0.8
+    ],
+    "radius": 0.44998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": false,
+    "shieldScale": 0.01524,
+    "idle": "attack#pose0",
+    "move": "walk#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.3157811636535881,
+    "special": null
+  },
+  "Archer": {
+    "scale": 0.0171196,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.8,
+      1.3,
+      0.8
+    ],
+    "radius": 0.44998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "run#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.3333333333333333,
+    "special": null
+  },
+  "Boomerang": {
+    "scale": 0.008,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.8,
+      1.3,
+      0.8
+    ],
+    "radius": 0.44998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "run#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.17777777777777778,
+    "special": null
+  },
+  "DarkMage": {
+    "scale": 0.007,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.8,
+      1.3,
+      0.8
+    ],
+    "radius": 0.44998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "run#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.6666666666666666,
+    "special": null
+  },
+  "IceMage": {
+    "scale": 0.007,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.44998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "run#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.43333333333333335,
+    "special": null
+  },
+  "Valkyrie": {
+    "scale": 0.01,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.64999,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": false,
+    "idle": "run#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": null
+  },
+  "Blunderbuss": {
+    "scale": 0.006,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.8,
+      1.3,
+      0.8
+    ],
+    "radius": 0.64999,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "run#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.26666666666666666,
+    "special": null
+  },
+  "Cleric": {
+    "scale": 0.02159,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.8,
+      1.3,
+      0.8
+    ],
+    "radius": 0.44998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "run#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": {
+      "name": "skill",
+      "strike": 0.45
+    }
+  },
+  "Knight": {
+    "scale": 0.0075,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.84998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": false,
+    "idle": "run#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": null
+  },
+  "GriffinRider": {
+    "scale": 0.0071,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.64999,
+    "altitude": 1.5,
+    "lift": 0,
+    "ranged": true,
+    "idle": "run#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.28888888888888886,
+    "special": null
+  },
+  "FireMage": {
+    "scale": 0.0085,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.8,
+      1.3,
+      0.8
+    ],
+    "radius": 0.44998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": null
+  },
+  "Sniper": {
+    "scale": 0.01905,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.8,
+      1.3,
+      0.8
+    ],
+    "radius": 0.44998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "run#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.25,
+    "special": {
+      "name": "backflip",
+      "strike": 0.45
+    }
+  },
+  "Boomwalker": {
+    "scale": 0.0127,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.8,
+      1.3,
+      0.8
+    ],
+    "radius": 0.44998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": false,
+    "idle": "run#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": null
+  },
+  "Burstbot": {
+    "scale": 0.01524,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.8,
+      1.3,
+      0.8
+    ],
+    "radius": 0.44998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.1904761904761905,
+    "special": {
+      "name": "attack2",
+      "strike": 0.45
+    }
+  },
+  "Slicebot": {
+    "scale": 0.0254,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.8,
+      1.3,
+      0.8
+    ],
+    "radius": 0.64999,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": false,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.17647058823529413,
+    "special": {
+      "name": "attack2",
+      "strike": 0.17647058823529413
+    }
+  },
+  "Firespout": {
+    "scale": 0.01778,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.64999,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": false,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": {
+      "name": "attack2",
+      "strike": 0.45
+    }
+  },
+  "Sentry": {
+    "scale": 0.0254,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.44998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "die01#pose0",
+    "move": "run#loop",
+    "attack": "morph",
+    "die": "die01",
+    "strike": 0.45,
+    "special": null
+  },
+  "Beamdrone": {
+    "scale": 0.01905,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.64999,
+    "altitude": 1.5,
+    "lift": 0,
+    "ranged": true,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": null
+  },
+  "Arclight": {
+    "scale": 0.01778,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.64999,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "run#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.4,
+    "special": null
+  },
+  "Fixomatic": {
+    "scale": 0.02032,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.64999,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": null
+  },
+  "Plasmodrone": {
+    "scale": 0.0254,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.64999,
+    "altitude": 1.5,
+    "lift": 0,
+    "ranged": true,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.4054163626043947,
+    "special": null
+  },
+  "Piercebot": {
+    "scale": 0.02032,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.64999,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.2962962962962963,
+    "special": null
+  },
+  "DarkGolem": {
+    "scale": 0.022352,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.84998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": false,
+    "idle": "run#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.2888888888888889,
+    "special": null
+  },
+  "IceGolem": {
+    "scale": 0.02159,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.84998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": false,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": null
+  },
+  "Alligator": {
+    "scale": 0.01016,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      1,
+      1.3,
+      0.7
+    ],
+    "radius": 0.44998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": false,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": null
+  },
+  "Squirrel": {
+    "scale": 0.01778,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.44998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "run#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.3333333333333333,
+    "special": null
+  },
+  "ShadowWolf": {
+    "scale": 0.01524,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      1,
+      1.3,
+      0.7
+    ],
+    "radius": 0.64999,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": false,
+    "idle": "run#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": null
+  },
+  "DragonPup": {
+    "scale": 0.01016,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.8,
+      1.4,
+      0.8
+    ],
+    "radius": 0.44998,
+    "altitude": 1.5,
+    "lift": 0,
+    "ranged": true,
+    "idle": "run#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.4666666666666667,
+    "special": null
+  },
+  "Infector": {
+    "scale": 0.0254,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.64999,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.4814814814814815,
+    "special": null
+  },
+  "Mushroom": {
+    "scale": 0.0254,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.64999,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": false,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.23333333333333334,
+    "special": null
+  },
+  "Toad": {
+    "scale": 0.02032,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.64999,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": false,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": {
+      "name": "attack02",
+      "strike": 0.45
+    }
+  },
+  "Spider": {
+    "scale": 0.0254,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.64999,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.5,
+    "special": null
+  },
+  "SlimeGiant": {
+    "scale": 0.02032,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.84998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": false,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.35715561270045354,
+    "special": null
+  },
+  "Treant": {
+    "scale": 0.01,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.64999,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.5199896002079958,
+    "special": null
+  },
+  "FireDragon": {
+    "scale": 0.0254,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.8,
+      1.3,
+      0.8
+    ],
+    "radius": 0.84998,
+    "altitude": 1.5,
+    "lift": 0,
+    "ranged": true,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": {
+      "name": "attack2",
+      "strike": 0.45
+    }
+  },
+  "IceDragon": {
+    "scale": 0.02564638,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.84998,
+    "altitude": 1.5,
+    "lift": 0.5,
+    "ranged": true,
+    "idle": "run#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.35713265335276134,
+    "special": null
+  },
+  "Zombie": {
+    "scale": 0.008,
+    "turn": false,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.8,
+      1.3,
+      0.8
+    ],
+    "radius": 0.44998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": false,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.5,
+    "special": null
+  },
+  "BoneArcher": {
+    "scale": 0.0055,
+    "turn": false,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.8,
+      1.3,
+      0.8
+    ],
+    "radius": 0.44998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.43589743589743585,
+    "special": null
+  },
+  "Succubus": {
+    "scale": 0.01,
+    "turn": false,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.64999,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": false,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": null
+  },
+  "FallenMage": {
+    "scale": 0.0085,
+    "turn": false,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.44998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": null
+  },
+  "Soulfire": {
+    "scale": 0.00889,
+    "turn": false,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.8,
+      1.3,
+      0.8
+    ],
+    "radius": 0.64999,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": false,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": null
+  },
+  "Reaper": {
+    "scale": 0.00889,
+    "turn": false,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.8,
+      1.3,
+      0.8
+    ],
+    "radius": 0.64999,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": false,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": null
+  },
+  "Necromancer": {
+    "scale": 0.009,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.44998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "attack#pose0",
+    "move": "walk#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": {
+      "name": "cast",
+      "strike": 0.45
+    }
+  },
+  "DeathKnight": {
+    "scale": 0.01,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.8,
+      1.3,
+      0.8
+    ],
+    "radius": 0.84998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": false,
+    "idle": "attack#pose0",
+    "move": "walk#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.6,
+    "special": null
+  },
+  "Banshee": {
+    "scale": 0.01,
+    "turn": false,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.8,
+      1.3,
+      0.8
+    ],
+    "radius": 0.64999,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": null
+  },
+  "Sphinx": {
+    "scale": 0.007,
+    "turn": false,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.64999,
+    "altitude": 1.5,
+    "lift": 0.33,
+    "ranged": true,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": null
+  },
+  "SkeletalDragon": {
+    "scale": 0.01,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.84998,
+    "altitude": 1.5,
+    "lift": 0,
+    "ranged": true,
+    "idle": "attack#pose0",
+    "move": "walk#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": {
+      "name": "attack2",
+      "strike": 0.45
+    }
+  },
+  "FrostLich": {
+    "scale": 0.009652,
+    "turn": false,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.8,
+      1.3,
+      0.8
+    ],
+    "radius": 0.64999,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "attack#pose0",
+    "move": "run#loop",
+    "attack": "attack",
+    "die": "die",
+    "strike": 0.45,
+    "special": null
+  },
+  "SentryFixed": {
+    "scale": 0.0254,
+    "turn": true,
+    "sizeScales": [
+      1,
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "takeDamageScale": [
+      0.75,
+      1.15,
+      0.75
+    ],
+    "radius": 0.44998,
+    "altitude": 0,
+    "lift": 0,
+    "ranged": true,
+    "idle": "die02#pose0",
+    "move": "die02#pose0",
+    "attack": "attack",
+    "die": "die02",
+    "strike": 0.45,
+    "special": null
+  }
+}

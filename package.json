@@ -1,0 +1,36 @@
+{
+  "name": "rumble-row",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "start": "node --experimental-strip-types server/serve.ts",
+    "build": "tsc --noEmit && vite build --base=./ && node --experimental-strip-types scripts/standalone.ts",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "test:visuals": "node --experimental-strip-types tests/visuals.browser.ts",
+    "test:touch": "node --experimental-strip-types tests/touch.browser.ts",
+    "test:audio": "node --experimental-strip-types tests/audio.browser.ts",
+    "test:matchmaking": "node --experimental-strip-types tests/matchmaking.browser.ts",
+    "sync:units": "node --experimental-strip-types scripts/sync-units.ts"
+  },
+  "dependencies": {
+    "@fontsource/lilita-one": "^5.3.1",
+    "@fontsource/luckiest-guy": "^5.3.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "~0.186.1"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "~0.186.0",
+    "playwright-core": "^1.60.0",
+    "sharp": "~0.35.5",
+    "typescript": "~5.9.3",
+    "vite": "^8.0.8"
+  }
+}

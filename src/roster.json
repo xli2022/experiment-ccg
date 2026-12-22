@@ -1,0 +1,194 @@
+{
+  "Footman": {
+    "name": "Footman",
+    "family": "Human"
+  },
+  "Archer": {
+    "name": "Archer",
+    "family": "Human"
+  },
+  "Boomerang": {
+    "name": "Boomerang",
+    "family": "Human"
+  },
+  "DarkMage": {
+    "name": "Dark Mage",
+    "family": "Human"
+  },
+  "IceMage": {
+    "name": "Ice Mage",
+    "family": "Human"
+  },
+  "Valkyrie": {
+    "name": "Valkyrie",
+    "family": "Human"
+  },
+  "Blunderbuss": {
+    "name": "Blunderbuss",
+    "family": "Human"
+  },
+  "Cleric": {
+    "name": "Cleric",
+    "family": "Human"
+  },
+  "Knight": {
+    "name": "Knight",
+    "family": "Human"
+  },
+  "GriffinRider": {
+    "name": "Griffin Rider",
+    "family": "Human"
+  },
+  "FireMage": {
+    "name": "Fire Mage",
+    "family": "Human"
+  },
+  "Sniper": {
+    "name": "Sniper",
+    "family": "Human"
+  },
+  "Boomwalker": {
+    "name": "Boomwalker",
+    "family": "Robot"
+  },
+  "Burstbot": {
+    "name": "Burstbot",
+    "family": "Robot"
+  },
+  "Slicebot": {
+    "name": "Slicebot",
+    "family": "Robot"
+  },
+  "Firespout": {
+    "name": "Firespout",
+    "family": "Robot"
+  },
+  "Sentry": {
+    "name": "Sentry",
+    "family": "Robot"
+  },
+  "Beamdrone": {
+    "name": "Beamdrone",
+    "family": "Robot"
+  },
+  "Arclight": {
+    "name": "Arclight",
+    "family": "Robot"
+  },
+  "Fixomatic": {
+    "name": "Fix-o-matic",
+    "family": "Robot"
+  },
+  "Plasmodrone": {
+    "name": "Plasmodrone",
+    "family": "Robot"
+  },
+  "Piercebot": {
+    "name": "Piercebot",
+    "family": "Robot"
+  },
+  "DarkGolem": {
+    "name": "Dark Golem",
+    "family": "Robot"
+  },
+  "IceGolem": {
+    "name": "Ice Golem",
+    "family": "Robot"
+  },
+  "Alligator": {
+    "name": "Alligator",
+    "family": "Monster"
+  },
+  "Squirrel": {
+    "name": "Squirrel",
+    "family": "Monster"
+  },
+  "ShadowWolf": {
+    "name": "Shadow Wolf",
+    "family": "Monster"
+  },
+  "DragonPup": {
+    "name": "Dragon Pup",
+    "family": "Monster"
+  },
+  "Infector": {
+    "name": "Infector",
+    "family": "Monster"
+  },
+  "Mushroom": {
+    "name": "Mushroom",
+    "family": "Monster"
+  },
+  "Toad": {
+    "name": "Toad",
+    "family": "Monster"
+  },
+  "Spider": {
+    "name": "Spider",
+    "family": "Monster"
+  },
+  "SlimeGiant": {
+    "name": "Giant Slime",
+    "family": "Monster"
+  },
+  "Treant": {
+    "name": "Treant",
+    "family": "Monster"
+  },
+  "FireDragon": {
+    "name": "Fire Dragon",
+    "family": "Monster"
+  },
+  "IceDragon": {
+    "name": "Ice Dragon",
+    "family": "Monster"
+  },
+  "Zombie": {
+    "name": "Zombie",
+    "family": "Undead"
+  },
+  "BoneArcher": {
+    "name": "Bone Archer",
+    "family": "Undead"
+  },
+  "Succubus": {
+    "name": "Succubus",
+    "family": "Undead"
+  },
+  "FallenMage": {
+    "name": "Fallen Mage",
+    "family": "Undead"
+  },
+  "Soulfire": {
+    "name": "Soulfire",
+    "family": "Undead"
+  },
+  "Reaper": {
+    "name": "Reaper",
+    "family": "Undead"
+  },
+  "Necromancer": {
+    "name": "Necromancer",
+    "family": "Undead"
+  },
+  "DeathKnight": {
+    "name": "Death Knight",
+    "family": "Undead"
+  },
+  "Banshee": {
+    "name": "Banshee",
+    "family": "Undead"
+  },
+  "Sphinx": {
+    "name": "Sphinx",
+    "family": "Undead"
+  },
+  "SkeletalDragon": {
+    "name": "Skeletal Dragon",
+    "family": "Undead"
+  },
+  "FrostLich": {
+    "name": "Frost Lich",
+    "family": "Undead"
+  }
+}
