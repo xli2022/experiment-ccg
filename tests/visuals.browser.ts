@@ -76,18 +76,18 @@ async function play(fallback: boolean) {
     // The lens and distinctive equipment on each Robot, in percentages
     // of the original painting (left, top, right, bottom).
     const landmarks: Record<string, [number, number, number, number]> = {
-      Boomwalker: [18, 36, 57, 72], // Tank, lens and both leg joints
-      Burstbot: [22, 13, 67, 57],
-      Slicebot: [38, 31, 66, 69],
-      Firespout: [32, 25, 65, 61],
-      Sentry: [39, 31, 76, 65],
-      Beamdrone: [29, 37, 66, 67], // Lens, wing mounts and beam
-      Arclight: [30, 24, 77, 58],
-      'Fix-o-matic': [44, 21, 73, 50],
-      Plasmodrone: [44, 25, 85, 74], // Tail cannon, crest and eye
-      Piercebot: [38, 32, 67, 67],
-      'Dark Golem': [36, 20, 80, 59],
-      'Ice Golem': [38, 18, 82, 58],
+      Boomwalker: [12, 15, 83, 80], // Tank, lens and both leg joints
+      Burstbot: [13, 10, 76, 72],
+      Slicebot: [34, 35, 74, 89],
+      Firespout: [16, 26, 65, 79],
+      Sentry: [20, 21, 78, 75],
+      Beamdrone: [22, 30, 82, 78], // Lens, wing mounts and beam
+      Arclight: [24, 16, 92, 66],
+      'Fix-o-matic': [31, 34, 83, 85],
+      Plasmodrone: [27, 26, 83, 94], // Tail cannon, crest and eye
+      Piercebot: [22, 16, 68, 72],
+      'Dark Golem': [26, 26, 92, 85],
+      'Ice Golem': [30, 25, 96, 85],
     }
     return {
       mirrored: [...flipped].map(image => nameOf(image).textContent),
