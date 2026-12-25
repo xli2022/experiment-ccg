@@ -250,7 +250,7 @@ function wares(pool: Pool, used: Map<ItemId, number>) {
     const open = Math.max(2, OPENS[item.tier - 1])
     const give = (squad: Unit[], slot: number) => {
       if (item.squad ? slot > 0 : squad[slot].gear) return null
-      const shop = { ...squadRun(squad, 20), gold: PRICE, items: [{ id, frozen: false }] }
+      const shop = { ...squadRun(squad, 20), gold: PRICE, items: [{ id }] }
       return play(shop, [item.squad ? ['use', 0] : ['use', 0, slot]]).squad
     }
     const [now, later] = [rate(pool, open, give), rate(pool, open + 4, give)]

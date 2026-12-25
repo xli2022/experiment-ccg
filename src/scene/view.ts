@@ -23,11 +23,18 @@ export function lens(width: number, height: number, frames: Frame[] = [], sizes 
   // One horizontal lane on all screens. Frame the largest formation once so
   // defeats and summons never change the camera or the distance between leads.
   const lanes = new Map<Fighter[], number[]>()
-  let edge = lead + (frames.length ? 2 : 4) * spacing + 1.22
+  // Reserve room for either squad's longest reach even if those units never
+  // meet. A star upgrade can change who survives to fight at the front.
+  const reach = [0, 0]
+  for (const { lines } of frames) for (const side of [0, 1]) {
+    for (const unit of lines[side]) reach[side] = Math.max(reach[side], sizes.get(unit.key)!.front)
+  }
+  const first = Math.max(lead, (reach[0] + reach[1] + .16) / 2)
+  let edge = first + (frames.length ? 2 : 4) * spacing + 1.22
   let tallest = 0
   for (const frame of frames) for (const line of frame.lines) {
     const positions: number[] = []
-    let x = lead
+    let x = first
     let previous = 0
     for (const unit of line) {
       const { front, back, top } = sizes.get(unit.key)!
@@ -51,7 +58,7 @@ export function lens(width: number, height: number, frames: Frame[] = [], sizes 
   camera.lookAt(0, aim, 0)
   camera.updateMatrixWorld()
   function position(side: number, index: number, line?: Fighter[]) {
-    const x = line ? lanes.get(line)![index] : lead + index * spacing
+    const x = line ? lanes.get(line)![index] : first + index * spacing
     return new Vector3(flank(side) * x, 0, 0)
   }
   return { camera, width, height, span, vertical, portrait, position, slotWidth: spacing * width / span }

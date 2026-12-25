@@ -1,7 +1,12 @@
 .stage:has(.arena) .hud { position: relative; z-index: 4; }
 .game:has(.arena) .landscape {
   height: 80dvh;
-  background: linear-gradient(0deg, #30517442, #17579b10 60%, #1434613b), var(--sky) center 42% / cover;
+  background:
+    linear-gradient(0deg, #658596 0%, #b8e4ef66 49%, #9abfd621 65%, #20376e54),
+    radial-gradient(ellipse at 77% 8%, #fff4ca75, transparent 42%),
+    var(--sky) center 42% / cover;
+  filter: blur(clamp(1px, .16vmin, 3px));
+  transform: scale(1.015);
 }
 @media (max-aspect-ratio: 107/100) {
   .game:has(.arena) .landscape { height: 62dvh; background-position: 85% top; }
@@ -23,8 +28,8 @@
   pointer-events: none;
 }
 .field-shade {
-  background: linear-gradient(0deg,#0b2336ed 0%, #0c26387d 11%, transparent 28%),
-    radial-gradient(ellipse at 50% 46%,transparent 58%, #0e416322 85%, #1322414d);
+  background: linear-gradient(0deg, #0e1931f5, #13244194 11%, transparent 28%),
+    radial-gradient(ellipse at 50% 50%, transparent 54%, #1b2f591c 74%, #16183a80);
 }
 .matchup {
   position: absolute;
@@ -80,6 +85,20 @@
 .side-1 { --team: var(--red); }
 .tag {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.tag .rank {
+  display: flex;
+  gap: .04em;
+  background: var(--ink);
+  padding: .08em .2em .04em;
+  margin-bottom: -.1em;
+  border-radius: .38em .38em 0 0;
+}
+.tag .rank .icon { width: .94em; height: .94em; }
+.vitals {
+  display: flex;
   position: relative;
   align-items: center;
   justify-content: center;
@@ -92,9 +111,9 @@
   border-radius: .39em .31em;
   overflow: hidden;
 }
-.tag .icon { width: 1.02em; height: 1.02em; }
-.tag span { display: flex; align-items: center; gap: .14em; }
-.tag .life { position: absolute; bottom: 0; height: .34em; width: 100%; background: #040e21; }
+.vitals .icon { width: 1.02em; height: 1.02em; }
+.vitals span { display: flex; align-items: center; gap: .14em; }
+.vitals .life { position: absolute; bottom: 0; height: .34em; width: 100%; background: #040e21; }
 .life i {
   display: block;
   height: 100%;
@@ -117,13 +136,16 @@
 .marker:hover { z-index: 5; }
 .marker:hover .tip { display: block; animation: reveal .14s .2s backwards; }
 .marker.leading { font-size: min(1.24vw, calc(var(--slot-width) * .15), 2.5dvh, 36px); }
-.leading .tag { background-color: #ffe596; }
+.leading .vitals { background-color: #ffe596; }
 .change {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
   font-size: 2.15em;
   color: #fff5e7;
   text-shadow: 0 .07em 0 #8d1222, 0 0 .22em #cf1029, 0 0 .5em #7b0118;
@@ -219,23 +241,21 @@
   .playbyplay small { font-size: 2.2dvh; }
 }
 @media (max-width: 930px) {
-  .marker, /* Point at a unit, or tap it, to read what it does. */
-.marker { cursor: help; }
-.marker .tip { top: calc(100% + 10px); left: 0; transform: none; text-shadow: none; }
-.side-1 .tip { left: auto; right: 0; }
-.marker .tip::before { left: 1.6em; }
-.side-1 .tip::before { left: auto; right: 1.6em; }
-.marker:hover { z-index: 5; }
-.marker:hover .tip { display: block; animation: reveal .14s .2s backwards; }
-.marker.leading { font-size: min(2.42vw, calc(var(--slot-width) * .31), 3.1dvh); }
-  .tag {
+  .marker, .marker.leading { font-size: min(2.42vw, calc(var(--slot-width) * .31), 3.1dvh); }
+  .tag .rank { gap: .02em; padding-inline: .11em; }
+  .tag .rank .icon { width: .85em; height: .85em; }
+  .vitals {
     flex-direction: column;
     gap: .18em;
     height: 3.1em;
-    min-width: 2.65em;
+    min-width: 2.85em;
     padding: .06em .15em .36em;
   }
-  .tag span { gap: .07em; }
-  .tag .icon { width: .88em; height: .88em; }
-  .marker .change { font-size: 1.6em; }
+  .vitals span { gap: .07em; }
+  .vitals .icon { width: .88em; height: .88em; }
+  .marker .change { font-size: min(1.6em, calc(var(--slot-width) * .36)); }
+}
+/* Leave space for a second line of combat text on short landscape windows. */
+@media (max-width: 930px) and (min-aspect-ratio: 6/5) and (pointer: fine) {
+  .arena .playbyplay { top: 83.5%; }
 }

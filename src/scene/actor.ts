@@ -31,12 +31,16 @@ export class Actor {
   private turret?: Rig
   private fx: ReturnType<typeof createEffects>
   private marker: HTMLElement
+  private tag: HTMLElement
+  private change: HTMLElement
   private side: 0 | 1
   private key: number
   private id: Fighter['id']
 
   constructor(scene: T.Scene, maps: ReturnType<typeof effects>, unit: Fighter, side: 0 | 1, marker: HTMLElement) {
     this.marker = marker
+    this.tag = marker.querySelector<HTMLElement>('.tag')!
+    this.change = marker.querySelector<HTMLElement>('.change')!
     this.side = side
     this.key = unit.key
     this.id = unit.id
@@ -44,14 +48,14 @@ export class Actor {
     scene.add(this.root)
   }
 
-  async load(models: Models, level: number) {
+  async load(models: Models) {
     this.main = await models.create(this.id, this.side)
     this.root.add(this.main.scene)
-    const space = this.main.space(level)
+    const space = this.main.space()
     if (this.id === 'Sentry') {
       this.turret = await models.create('SentryFixed', this.side)
       this.root.add(this.turret.scene)
-      const deployed = this.turret.space(level)
+      const deployed = this.turret.space()
       space.front = Math.max(space.front, deployed.front)
       space.back = Math.max(space.back, deployed.back)
       space.top = Math.max(space.top, deployed.top)
@@ -108,7 +112,7 @@ export class Actor {
     if (moving) {
       const path = Math.atan2(start.x - resting.x, start.z - resting.z)
       yaw += shortestTurn(aim, path) * Math.sin(shift * Math.PI)
-    } else if (cast && strike && !isClash) {
+    } else if (motion && cast && strike && !isClash) {
       const otherIndex = slots.get(strike.to)!
       const target = view.position(1 - side, otherIndex, frame.lines[1 - side])
       const path = Math.atan2(resting.x - target.x, resting.z - target.z)
@@ -119,7 +123,7 @@ export class Actor {
     const effort = motion ? smooth((action - .08) / .4) * (dead ? 1 : 1 - smooth((action - .55) / .4)) : 0
     if (isClash && lead && !shooter && !moving) {
       const opponent = frame.lines[1 - side][0]
-      const reach = Math.max(.63, this.main.spec.radius * this.main.size(u.level) + .1)
+      const reach = Math.max(.63, this.main.spec.radius + .1)
       const contactX = ranged(opponent.id) ? reach + .62 - Math.abs(resting.x) : reach
       root.position.x = T.MathUtils.lerp(resting.x, sign * contactX, effort)
       yaw = T.MathUtils.lerp(aim, sign * (Math.PI / 2 + .13), effort)
@@ -133,10 +137,8 @@ export class Actor {
     this.main.scene.visible = !fixed
     if (this.turret) this.turret.scene.visible = !!fixed
     const { spec } = rig
-    // The root carries Hades' Animator scale. Slot, side and promotion
-    // to the front have no effect on a unit's authored proportions.
-    const size = rig.size(u.level)
-    const scale = size * (spawned && motion ? smooth((action + .02) / .36) : 1)
+    // The rig owns the unit's size. Only the summon animation scales its root.
+    const scale = spawned && motion ? smooth((action + .02) / .36) : 1
     root.scale.setScalar(scale)
     root.position.y = spec.altitude - (1 - opacity) * (spec.altitude + 1.6)
     rig.damageScale(motion && hit && sinceHit >= 0 ? clamp(1 - sinceHit / .25) : 0)
@@ -148,7 +150,7 @@ export class Actor {
     } else if (moving) {
       // Advance the authored walk by the distance covered on the ground.
       const cycles = 'stride' in spec && spec.stride
-        ? root.position.distanceTo(start) / (spec.stride * size)
+        ? root.position.distanceTo(start) / (spec.stride * spec.scale)
         : shift * (previous ? 1 : 1.5)
       rig.pose(spec.move, cycles % 1, time)
     } else if (morphing) {
@@ -170,7 +172,7 @@ export class Actor {
     const flash = motion && (hurt || bonus) ? Math.max(0, 1 - Math.abs(action - hitAt - .04) * 9) : 0
     rig.flash(hurt ? 0xff784a : 0x5bffaa, flash * .47)
     this.center.copy(root.position)
-    this.center.y += rig.focus * size
+    this.center.y += rig.focus
     // Freeze the source of the trail when the shot leaves the weapon.
     if (strike && action >= releaseAt && this.fired !== frame) {
       this.fired = frame
@@ -194,11 +196,20 @@ export class Actor {
     anchor.y = 0
     anchor.project(view.camera)
     const x = (anchor.x + 1) * .5 * view.width
-    const y = (1 - anchor.y) * .5 * view.height + Math.min(.62 / view.vertical, .058) * view.height
+    const y = (1 - anchor.y) * .5 * view.height + Math.min(.5 / view.vertical, .044) * view.height
     marker.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translateX(-50%)`
-    marker.style.opacity = String(dead ? 1 - smooth(fall * 1.8) : moving ? smooth(shift * 2) : 1)
+    marker.style.opacity = String(moving ? smooth(shift * 2) : 1)
+    marker.style.pointerEvents = dead ? 'none' : ''
     marker.classList.toggle('leading', lead)
-    const count = marker.lastElementChild as HTMLElement
+    // The stat bar fades early on defeat. The hit number gets the full recovery.
+    this.tag.style.opacity = String(1 - smooth(fall * 1.8))
+    const count = this.change
+    // Hide the last hit immediately when a new action starts, before React updates its text.
+    if (action < hitAt || !(hurt || bonus)) {
+      count.style.display = 'none'
+      return
+    }
+    count.style.display = ''
     const rise = clamp((action - hitAt) / (1 - hitAt))
     count.style.opacity = String(1 - smooth((rise - .52) / .48))
     count.style.transform = `translateY(${-(rise * 97 + 120)}%) scale(${1 + .32 * Math.sin(rise * Math.PI)})`

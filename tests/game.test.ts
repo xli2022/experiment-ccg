@@ -12,8 +12,8 @@ function scene(squad: UnitId[], shop: UnitId[] = [], wares: ItemId[] = [], round
   return {
     ...newRun(11), round, gold: 30,
     squad: [...squad.map(id => makeUnit(id)), ...Array(5 - squad.length).fill(null)],
-    shop: shop.map(id => ({ id, frozen: false })),
-    items: wares.map(id => ({ id, frozen: false })),
+    shop: shop.map(id => ({ id })),
+    items: wares.map(id => ({ id })),
   }
 }
 const stats = (run: Run) => run.squad.map(u => u && [u.attack, u.health])
@@ -107,7 +107,7 @@ test('copies merge for +1/+1, earn stars at three and six, and each star brings 
   const run = scene(['Footman', 'Archer', 'Knight', 'Arclight', 'Mushroom'], ['Footman', 'FireMage', 'Alligator'], ['Rations'])
   run.squad[0]!.health += 3
   assert.equal(recruit(run, 1), run)
-  const match = (r: Run) => recruit({ ...r, shop: [{ id: 'Footman', frozen: false }, ...r.shop.slice(1)] }, 0)
+  const match = (r: Run) => recruit({ ...r, shop: [{ id: 'Footman' }, ...r.shop.slice(1)] }, 0)
   const copies = [run]
   for (let i = 0; i < 6; i++) copies.push(match(copies[i]))
   const footman = copies.map(r => r.squad[0]!)
@@ -122,7 +122,7 @@ test('copies merge for +1/+1, earn stars at three and six, and each star brings 
   for (const leveled of [copies[2], copies[5]]) {
     const prize = leveled.shop[0]!
     assert.equal(cards[prize.id].tier, 2)
-    assert.equal(prize.frozen, false)
+    assert.equal(leveled.shopFrozen, false)
     assert.ok(!leveled.shop.slice(1).some(o => o?.id === prize.id))
     assert.ok(validSave({ run: { ...leveled, squad: [leveled.squad[0], null, null, null, null] }, phase: 'shop' }))
   }
@@ -140,13 +140,13 @@ test('cards with shop abilities act when recruited, leveled up or sold', () => {
   const drone = recruit(scene(['Footman'], ['Beamdrone']), 0, 1, notes)
   assert.deepEqual(stats(drone).slice(0, 2), [base('Footman', 1), base('Beamdrone')])
   assert.match(notes.join(' '), /Beamdrone gives Footman \+1\/\+1/)
-  const again = recruit({ ...drone, shop: [{ id: 'Beamdrone', frozen: false }] }, 0)
+  const again = recruit({ ...drone, shop: [{ id: 'Beamdrone' }] }, 0)
   assert.deepEqual(stats(again).slice(0, 2), [base('Footman', 2), base('Beamdrone', 1)])
   assert.deepEqual(stats(recruit(scene([], ['Beamdrone']), 0))[0], base('Beamdrone'))
 
   // Dragon Pup rewards its allies when it earns a star.
   let pup = scene(['DragonPup', 'Footman'], [])
-  const feed = (r: Run) => recruit({ ...r, shop: [{ id: 'DragonPup', frozen: false }] }, 0)
+  const feed = (r: Run) => recruit({ ...r, shop: [{ id: 'DragonPup' }] }, 0)
   pup = feed(pup)
   assert.deepEqual(stats(pup)[1], base('Footman'))
   pup = feed(pup)
@@ -193,11 +193,11 @@ test('supplies are permanent, gear is carried one piece at a time and both cost 
   assert.equal(use(run, 0), run)
   assert.equal(use(fed, 0, 1), fed)
   assert.equal(use(poor, 0, 0), poor)
-  const again = { ...armed, items: [{ id: 'Whetstone' as const, frozen: false }, { id: 'Buckler' as const, frozen: false }] }
+  const again = { ...armed, items: [{ id: 'Whetstone' as const }, { id: 'Buckler' as const }] }
   assert.equal(use(again, 0, 0), again)
   assert.equal(use(again, 1, 0).squad[0]!.gear, 'Buckler')
   // A banquet serves the whole squad without choosing a unit.
-  const feast = use({ ...scene(['Footman', 'Archer']), items: [{ id: 'Banquet', frozen: false }] }, 0)
+  const feast = use({ ...scene(['Footman', 'Archer']), items: [{ id: 'Banquet' }] }, 0)
   assert.deepEqual(stats(feast).slice(0, 2), [base('Footman', 1), base('Archer', 1)])
   assert.deepEqual(shopMove(run, ['use', 0, 1]), fed)
   // Gear the shop has not offered yet cannot be saved or submitted.
@@ -235,26 +235,45 @@ test('gold never goes negative and selling cannot leave the player stranded', ()
   assert.equal(compact(recruit(empty, 0).squad).length, 1)
 })
 
-test('frozen cards and items survive rerolls and thaw on the next round', () => {
-  const run = recruit(newRun(7137), 0)
-  const frozen = freeze(freeze(run, 2), 0, true)
-  assert.deepEqual(shopMove(shopMove(run, ['freeze', 2]), ['hold', 0]), frozen)
-  const rolled = reroll(frozen)
-  assert.deepEqual(frozen.shop[2], rolled.shop[2])
-  assert.deepEqual(frozen.items[0], rolled.items[0])
+test('one toggle freezes or thaws every card and item, including refills', () => {
+  const run = newRun(7137)
+  const held = shopMove(run, ['freeze'])
+  assert.deepEqual(held, { ...run, shopFrozen: true })
+  assert.equal(reroll(held), held)
+  assert.deepEqual(shopMove(held, ['freeze']), run)
+  const bought = recruit(held, 0)
+  assert.ok(bought.shopFrozen && canReroll(bought))
+  const rolled = reroll(bought)
   assert.equal(rolled.gold, 6)
-  assert.notDeepEqual(frozen.shop, rolled.shop)
-  const all = freeze(rolled)
-  assert.equal(reroll(all), all)
-  assert.ok([...freeze(all).shop, ...freeze(all).items].every(o => !o?.frozen))
+  assert.ok(rolled.shop[0])
+  assert.deepEqual(rolled.shop.slice(1), run.shop.slice(1))
+  assert.deepEqual(rolled.items, run.items)
+  assert.ok(rolled.shopFrozen && !canReroll(rolled))
+  assert.ok(validSave({ run: rolled, phase: 'shop' }))
   const next = nextRound(rolled, 'draw')
-  assert.deepEqual(next.shop[2], run.shop[2])
-  assert.deepEqual(next.items[0], run.items[0])
+  assert.deepEqual(next.shop, rolled.shop)
+  assert.deepEqual(next.items, rolled.items)
+  assert.ok(!next.shopFrozen && canReroll(next))
   assert.equal(next.round, 2)
   assert.equal(next.gold, GOLD)
   assert.equal(next.wins, 0)
   assert.equal(next.lives, LIVES)
   assert.deepEqual(rival(rolled), rival(run))
+})
+
+test('a frozen shop keeps level-up rewards and thaws when sold out', () => {
+  const run = scene(['Footman'], ['Footman'], ['Rations'])
+  run.squad[0]!.xp = 1
+  const promoted = recruit(freeze(run), 0)
+  assert.equal(cards[promoted.shop[0]!.id].tier, 2)
+  assert.equal(reroll(promoted), promoted)
+  assert.equal(nextRound(promoted, 'draw').shop[0]?.id, promoted.shop[0]?.id)
+  const last = recruit(promoted, 0)
+  assert.ok(last.shopFrozen)
+  const empty = use(last, 0, 0)
+  assert.equal(empty.shopFrozen, false)
+  assert.equal(freeze(empty), empty)
+  assert.ok(canReroll(empty))
 })
 
 test('only training persists across rounds, even after replaying combat', () => {
@@ -290,11 +309,14 @@ test('only valid playable saves can resume', () => {
   assert.ok(validSave({ run, phase: 'shop' }))
   assert.ok(validSave({ run, phase: 'result' }))
   assert.ok(!validSave({ run: { ...run, gold: -1 }, phase: 'shop' }))
+  assert.ok(!validSave({ run: { ...run, shopFrozen: 1 as unknown as boolean }, phase: 'shop' }))
+  const partial = { ...run, items: [{ id: 'Rations' as const, frozen: true }] }
+  assert.ok(!validSave({ run: partial, phase: 'shop' }))
   assert.ok(!validSave({ run: { ...run, squad: Array(5).fill(null) }, phase: 'battle' }))
   assert.ok(!validSave({ run: { ...run, shop: Array(3).fill({ id: 'Unknown' }) }, phase: 'shop' }))
   assert.ok(!validSave({ run: { ...run, shop: [...run.shop, null] }, phase: 'shop' }))
   assert.ok(!validSave({ run: { ...run, items: [] }, phase: 'shop' }))
-  assert.ok(!validSave({ run: { ...run, items: [{ id: 'Whetstone', frozen: false }] }, phase: 'shop' }))
+  assert.ok(!validSave({ run: { ...run, items: [{ id: 'Whetstone' }] }, phase: 'shop' }))
   assert.ok(!validSave({ run: { ...run, round: NaN }, phase: 'shop' }))
   assert.ok(!validSave({ run: { ...run, lives: LIVES + 1 }, phase: 'shop' }))
   // A save from before the shop sold items no longer fits.
@@ -324,7 +346,7 @@ test('local saves reject duplicate cards and impossible permanent stats', () => 
   run.squad[0] = unit
   run.shop[0] = run.shop[1]
   assert.equal(valid(), false)
-  run.shop[0] = { id: unit.id, frozen: true }
+  run.shop[0] = { id: unit.id }
   assert.equal(valid(), true)
   // A level-up can bring a card one tier early, and no earlier than that.
   run.squad[1] = makeUnit('Cleric')
@@ -336,8 +358,8 @@ test('local saves reject duplicate cards and impossible permanent stats', () => 
   assert.equal(later.squad[0]!.health, unit.health + 1)
   assert.ok(validSave({ run: later, phase: 'shop' }))
   run.squad[1] = null
-  run.shop[1] = { id: 'Cleric', frozen: false }
+  run.shop[1] = { id: 'Cleric' }
   assert.equal(valid(), true)
-  run.shop[1] = { id: 'Archer', frozen: false }
+  run.shop[1] = { id: 'Archer' }
   assert.equal(valid(), false)
 })

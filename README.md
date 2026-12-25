@@ -27,9 +27,9 @@ Every run starts with five empty slots and 10 gold. The first shop offers three 
 - Buy a matching card to merge. Every copy adds 1 attack and 1 health. Two copies earn the second star and three more the third, and the dots under a card’s stars count the copies so far. The ability’s number doubles at two stars and triples at three. The Unit Guide lists each ability at every star level.
 - Earning a star replaces the card you just bought with an offer from the next tier up, at the usual price.
 - Items cost 3 gold as well. Supplies such as Rations raise a unit’s attack and health for good. Gear such as the Whetstone stays on its unit and works in every battle. A unit carries one piece of gear, and new gear replaces the old. Click an item and then a unit, or drag it onto one. A Banquet feeds the whole squad.
-- Spend 1 gold to reroll. Freeze a single card or item, or the entire shop. Frozen offers survive rerolls and thaw next round. Each round resets gold to 10.
-- The shop opens in six tiers of eight cards, two from each faction. Tier I is on sale from the start and a stronger tier joins every two rounds, up to Tier VI in round 11, at the same price. Items arrive with their tier. The first shop of those rounds always shows at least one of the new cards, and a small numeral marks Tiers II to VI. The shop itself grows to two items in round 3 and four cards in round 5. The shop heading tells you when the next tier opens.
-- A new round’s shop always includes a copy of a card in your squad, and no shop shows the same card twice.
+- Spend 1 gold to reroll. **Freeze** keeps the whole shop for the next round. While frozen, you can buy cards and items, and rerolls only fill empty slots. The shop thaws at the start of the next round or when you choose **Thaw**. Each round resets gold to 10.
+- The shop opens in six tiers of eight cards, two from each faction. Tier I is on sale from the start and a stronger tier joins every two rounds, up to Tier VI in round 11, at the same price. Items arrive with their tier. The first shop of those rounds shows at least one of the new cards if a slot is available, and a small numeral marks Tiers II to VI. The shop itself grows to two items in round 3 and four cards in round 5. The shop heading tells you when the next tier opens.
+- When space allows, a new round’s shop offers a copy of a card in your squad. No shop shows the same card twice.
 - Ten cards work in the shop instead of the fight, and what they give is permanent. The Cleric trains the ally ahead before each battle, the Squirrel brings an extra gold each round and the Reaper grows whenever you sell another unit.
 - Select **Battle**. Your rightmost occupied card leads. Only the two leads trade blows, so the cards behind help through their abilities. A card tagged **No ally ahead** or **No ally behind** has an ability that does nothing in its current slot. Combat damage resets after each battle. Attack and health stop at 50. Use pause, double speed or skip, then check the log on the results screen.
 - During combat, point at a stat tag, or tap it, to read that unit’s ability and gear. This works for both squads and while paused.
@@ -44,10 +44,10 @@ Hold your phone or tablet in landscape. On short screens, **Reroll** and **Freez
 
 ![Rumble Row on a landscape phone in the second shop](docs/landscape.jpg)
 
-- Tap a shop card to see its ability, then choose **Recruit**, **Merge** or **Freeze**. To buy directly, drag the card to an empty squad slot.
+- Tap a shop card to see its ability, then choose **Recruit** or **Merge**. To buy directly, drag the card to an empty squad slot.
 - Tap an item to read it and choose **Choose**, then tap the unit to give it to. Dragging the item onto a unit works too.
 - Tap a squad card, then tap another slot to move or swap. The [selected unit panel](docs/selection.jpg) also lets you sell the card. Dragging a squad card works too.
-- During combat, tap **Pause**, the speed button or **Skip**. Use **View battle log** on the result screen to review the fight.
+- During combat, tap **Pause**, the speed button or **Skip**. Use **View battle log** on the result screen to review the fight. **Next Round** stays in place while you read the log. At the end of a run, **New Run** takes its place.
 
 ## Automatic matching
 
@@ -70,11 +70,11 @@ Compare the [bottom row during preparation](docs/formation.jpg) with the blue sq
 
 ![Blue and red squads facing each other on a mossy stone path between a castle and a waterfall](docs/battle.jpg)
 
-Your blue squad enters from the left. Its units stay in the same left-to-right order as the cards below the shop. Empty slots close up. The rightmost unit faces the opponent first. The red squad mirrors yours. Both stand on one horizontal line, with a gap of more than two standard slots between the leads. The yellow tags mark the two leads. Each tag shows attack, health and a health bar. The colored marks beside each team name count its surviving units, including summoned copies.
+Your blue squad enters from the left. Its units stay in the same left-to-right order as the cards below the shop. Empty slots close up. The rightmost unit faces the opponent first. The red squad mirrors yours. Both stand on one horizontal line, with a gap of more than two standard slots between the leads. The yellow tags mark the two leads. Each tag shows one to three gold stars above the attack and health numbers. The colored bar underneath tracks remaining health. The marks beside each team name count its surviving units, including summoned copies.
 
 The orthographic camera looks down at 29° in landscape and 36° on narrower screens. It frames the largest formation in the fight and moves slightly closer for each clash. Survivors advance when a unit falls. Pulls and summoned copies change the order immediately. Stat labels line up under each unit, with attack and health stacked on small screens. Pause freezes the action, including projectiles. Turn off animations in Settings to hold each unit in its ready stance with the same battle results.
 
-One, two and three stars use the first three Hades size tiers (1×, 1.1× and 1.2×). Reaching the front leaves that scale unchanged. The camera and spacing account for tails, weapons and wings. Griffin Rider and the three DW dragons fly and land through their own animation tracks. Their scene origins remain at ground level.
+Each model matches its Hades counterpart's visual size in the battle view. The [size calibration](docs/art.md#battle-sizes) measures how much of the screen the character covers during idle and movement. Each unit keeps its base size at every star level and in every slot. The camera and spacing account for tails, weapons and wings. Griffin Rider and the three DW dragons keep their original flight paths and ground-level pivots.
 
 The battlefield uses the mossy stone floor from Hades’ Arena 6. The same castle and waterfall frame the shop and the fight. Units cast shadows on the path, pennants ripple in the wind and leaves drift past the edges of the lineup. Browsers supporting floating-point color buffers also get depth-based contact shading and a soft glow on bright objects. See [artwork and rendering](docs/art.md) for the scene and texture sources.
 
@@ -96,8 +96,8 @@ Run `npm run dev` for the Vite development server. Use `npm run build` for type 
 - `npm run balance` prints a balance report from simulated fights and full bot runs. See [Balance](#balance).
 - After building, `npm run test:matchmaking` runs the game server with three isolated Chrome profiles. It checks automatic matches, card order, page reloads, round isolation and fallback when the service is unreachable.
 - `npm run test:audio` decodes all 143 unit clips in Chrome and checks purchases, merges, failed buys, attacks, impacts, deaths, pause, double speed and mute. It measures music playback in the hosted and offline builds and checks loop points, tab visibility and saved settings.
-- `npm run test:visuals` exercises the standalone file in Chrome. It checks the framing of all 48 cards, the full illustration viewer, labels and formation at five viewport sizes, pausing, a complete battle, reduced motion and the graphics fallback.
-- `npm run test:touch` uses Chrome’s touch emulation at seven landscape sizes. It checks button sizes, safe areas, taps, swipes, canceled drags, items, merges and battle controls.
+- `npm run test:visuals` exercises the standalone file in Chrome. It checks the framing of all 48 cards, the full illustration viewer, star counts on both teams, labels and formation at five viewport sizes, pausing, a complete battle, reduced motion and the graphics fallback.
+- `npm run test:touch` uses Chrome’s touch emulation at ten portrait and landscape sizes. It checks button sizes, safe areas, taps, swipes, canceled drags, items, merges, battle controls and the results screen with the log open and closed.
 
 ## Balance
 
@@ -144,6 +144,8 @@ The [card importer](scripts/sync-units.ts) joins the card collection and unit sp
 The same command copies the two original music MP3s into [public/music](public/music) and records the source volumes and loop times in [music.json](src/music.json). The music player accounts for browsers that trim MP3 encoder delay during decoding.
 
 The [Hades importer](scripts/sync-models.ts) refreshes combat sizes and hit reactions in [rigs.json](src/rigs.json) while preserving the DW models and their cues. For Robot and Undead units it [refines the meshes](scripts/sculpt.ts), converts both team textures to WebP and records the prefab transforms and clips. It also imports Sentry’s deployed turret and the floor texture from Arena 6. Each combatant has an independent skeleton and animation mixer.
+
+After changing model proportions or animations in either project, run `npm run sync:sizes` (or `npm run sync:sizes -- path/to/hades`). The [size importer](scripts/sync-sizes.ts) compares the current CCG models with Hades and updates [rig scales](src/rigs.json) and [flight paths](src/flight.json).
 
 The demo uses its own [stats and abilities](src/units.ts), [shop rules](src/game.ts) and [combat simulation](src/battle.ts). Older saved battles without an opponent snapshot keep their original seeded rival. The [renderer](src/scene/playback.ts) replays the simulation. The web build fetches models for the current matchup when battle begins.
 

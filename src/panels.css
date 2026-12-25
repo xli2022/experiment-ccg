@@ -1,6 +1,7 @@
 /* Unit inspection and the field guide */
 .tip {
   display: none;
+  z-index: 1;
   width: clamp(220px, calc(264 * var(--u)), 330px);
   position: absolute;
   top: calc(100% + 12px);
@@ -40,15 +41,17 @@
 .tip .mini { margin-top: .7em; font-size: .9em; pointer-events: auto; }
 .tip .cost { color: var(--ink); }
 .tip .sell { --face: coral; --edge: #da483c; }
-.slot.selected, .slot:focus-within { z-index: 5; }
+/* Each slot is isolated. Raise the active slot and its item above the recruit flash. */
+.slot.selected,
+.shop-board.keyboard-tips:not(.dragging,.pinned) :is(.slot, .ware):focus-within { z-index: 7; }
 .slot.selected .tip { pointer-events: auto; }
 .slot.selected .tip,
-.shop-board:not(.dragging,.pinned) .card-button:focus-visible ~ .tip { display: block; }
+.shop-board.keyboard-tips:not(.dragging,.pinned) .card-button:focus-visible ~ .tip { display: block; }
 @media (hover:hover) {
-  .shop-board:not(.dragging,.pinned) .slot:hover { z-index: 4; }
-  .shop-board:not(.dragging,.pinned) :is(.slot, .ware):hover > .tip { display: block; animation: tip-in .14s .32s backwards; }
+  .shop-board:not(.dragging,.pinned,.keyboard-tips) :is(.slot, .ware):hover { z-index: 7; }
+  .shop-board:not(.dragging,.pinned,.keyboard-tips) :is(.slot, .ware):hover > .tip { display: block; animation: tip-in .14s .32s backwards; }
 }
-@keyframes tip-in { from { opacity: 0; transform: translate(-50%, 4px); } }
+@keyframes tip-in { from { opacity: 0; translate: 0 4px; } }
 .notice {
   padding: .46em .95em;
   border-radius: 9px;
@@ -109,7 +112,8 @@ h3 { font: 400 1.24em/1.22 var(--body); margin: .1em 0 .2em; }
 .family span { color: #ce7d35; }
 .tip .family { color: #fac78e; }
 .tip h3 { color: var(--gold); }
-.guide { width: min(61em, 94vw); font-size: clamp(17px, calc(19 * var(--u)), 23px); display: flex; flex-direction: column; overflow: hidden; }
+.guide, .dialog:has(.instructions) { display: flex; flex-direction: column; overflow: hidden; }
+.guide { width: min(61em, 94vw); font-size: clamp(17px, calc(19 * var(--u)), 23px); }
 .filters, .touch-actions { display: flex; justify-content: center; gap: .6em; margin: 0 0 1.2em; flex-wrap: wrap; }
 .mini {
   font-size: .85em;
@@ -119,20 +123,25 @@ h3 { font: 400 1.24em/1.22 var(--body); margin: .1em 0 .2em; }
   height: auto;
   border-width: 2px;
 }
-.mini[aria-pressed="true"] {
+.filters .mini[aria-pressed="true"] {
   --face: var(--ink);
   --edge: var(--ink);
   color: var(--gold);
 }
 .touch-actions { margin: 1.3em 0 0; }
+.touch-actions .mini { min-height: max(44px, 2.7em); }
+.library, .instructions, .history {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #b95738 #ffc980;
+  border-block: 1px solid #dbae6745;
+}
 .library {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  overflow-y: auto;
   gap: 1.1em;
   padding: .75em .6em .65em;
-  scrollbar-color: #b95738 #ffc980;
-  border-block: 1px solid #dbae6745;
 }
 .library article, .instructions section {
   display: flex;
@@ -221,8 +230,9 @@ h3 { font: 400 1.24em/1.22 var(--body); margin: .1em 0 .2em; }
   text-transform: uppercase;
   letter-spacing: .045em;
 }
-.mobile-unit .preview-card { width: min(13em, 31dvh); margin: 0 auto 1em; }
-.instructions { font-size: .97em; }
+.mobile-unit .preview-card { width: min(13em, 28dvh, 52vw); margin: 0 auto 1em; }
+.mobile-unit .preview-item { width: min(9em, 32dvh, 52vw); margin: 0 auto 1em; }
+.instructions { font-size: .97em; padding: .7em .45em .7em 0; }
 .instructions .icon { width: 2.1em; height: 2.1em; }
 .instructions section+section { margin-top: .78em; }
 .instructions h3 { margin: 0 0 .08em; font-size: 1.1em; }
@@ -237,10 +247,41 @@ h3 { font: 400 1.24em/1.22 var(--body); margin: .1em 0 .2em; }
 .toggle i { width: 2.75em; height: 1.5em; border-radius: 2em; background: #ae8071; border: .13em solid var(--ink); display: flex; align-items: center; }
 .toggle i::before { content: ''; width: 1em; height: 1em; border-radius: 50%; background: var(--ink); margin: 0 .13em; }
 .toggle[aria-checked="true"] i { background: #65c8ba; justify-content: flex-end; }
-.dialog .action { margin-top: .85em; font-size: 1em; height: 2.65em; }
-.text-button { color: #814228; font: 700 .75em/1.4 var(--numbers); text-decoration: underline; text-underline-offset: .25em; padding: .4em; }
-.outcome { width: min(94vw, 23em); display: flex; flex-direction: column; align-items: center; }
-.outcome > * { flex: none; }
+.settings .action { margin-top: .85em; font-size: 1em; height: 2.65em; }
+.outcome { width: min(94vw, 23em); }
+.result-body { position: relative; }
+.result-summary { display: grid; justify-items: center; align-items: center; }
+/* Keep the controls in place when a long battle log replaces the summary. */
+.result-summary[aria-hidden="true"] { visibility: hidden; }
+#battle-log:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0,1fr);
+}
+.result-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .8em;
+  margin-top: 1.3em;
+}
+.result-actions .advance {
+  font-size: clamp(1.14em, var(--primary-size), 1.55em);
+  height: max(48px, 2.08em);
+  min-width: min(10em, 100%);
+  padding-inline: .68em;
+}
+.text-button {
+  min-width: 10em;
+  color: #814228;
+  font: 400 .86em/1.2 var(--body);
+  gap: .45em;
+  padding: .4em .7em;
+  border-radius: .45em;
+}
+.text-button .icon { width: 1.25em; height: 1.25em; }
+.text-button:is(:hover, :focus-visible, [aria-expanded="true"]) { background: #d9953b30; color: var(--ink); }
 .award {
   --glow: #ffc154;
   position: relative;
@@ -279,10 +320,10 @@ h3 { font: 400 1.24em/1.22 var(--body); margin: .1em 0 .2em; }
 }
 .award img, .award .icon { animation: crown .6s .09s cubic-bezier(.24,1.44,.47,1) backwards; }
 @keyframes crown { from { transform: scale(.42); opacity: 0; } }
-.outcome h2 { font-size: 1.9em; margin: .26em 0; color: var(--ink); transform: rotate(-2deg); }
-.loss h2 { color: #b53439; }
-.tally { display: flex; gap: 1.5em; margin: 1.2em 0 .78em; font: 800 1.1em var(--numbers); }
-.tally span { display: flex; gap: .38em; align-items: center; }
-.tally .icon { width: 1.4em; height: 1.4em; }
-.history { font-size: .89em; text-align: left; overflow: auto; max-height: 23dvh; width: 100%; margin: .85em 0 0; padding: 0 .2em 0 1.7em; scrollbar-width: thin; }
-.history li+li { margin-top: .35em; }
+.result-summary h2 { font-size: 1.9em; margin: .26em 0; transform: rotate(-2deg); }
+.loss .result-summary h2 { color: #b53439; }
+.tally { margin-top: .85em; font-size: 1.04em; }
+#battle-log h2 { margin: .4em 0 .6em; }
+.history { margin: 0; padding: .7em .6em .7em 2.2em; text-align: left; font: 700 .78em/1.42 Mont, sans-serif; }
+.history li::marker { font-family: var(--numbers); color: #92452a; }
+.history li+li { margin-top: .6em; }

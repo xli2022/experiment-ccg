@@ -136,3 +136,9 @@ export function Icon({name}: {name: IconName}) {
     <use href={'#i-' + name} />
   </svg>
 }
+
+export function Stars({ level }: { level: number }) {
+  return <span className={'rank rank-' + level} role="img" aria-label={level === 1 ? '1 star' : level + ' stars'}>
+    {Array.from({ length: level }, (_, i) => <Icon key={i} name="star"/>)}
+  </span>
+}

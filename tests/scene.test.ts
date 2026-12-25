@@ -7,10 +7,23 @@ import { AnimationMixer, Bone, Box3, CanvasTexture, Mesh, MeshBasicMaterial, Mes
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { fight } from '../src/battle.ts'
 import { ids, makeUnit, roster } from '../src/units.ts'
-import { formation, lens } from '../src/scene/view.ts'
+import { formation, lens, type Space } from '../src/scene/view.ts'
 import { Actor } from '../src/scene/actor.ts'
+import { missile } from '../src/scene/effects.ts'
 import { authored, Models, Rig, sockets, type RigId } from '../src/scene/rig.ts'
 import profiles from '../src/rigs.json' with { type: 'json' }
+
+const maps = {
+  light: new CanvasTexture(), bases: [new CanvasTexture(), new CanvasTexture()], ripple: new CanvasTexture(),
+}
+
+function mockMarker() {
+  const tag = { style: {} }, change = { style: {} }
+  return {
+    style: {}, classList: { toggle() {} },
+    querySelector: (selector: string) => selector === '.tag' ? tag : selector === '.change' ? change : null,
+  } as unknown as HTMLElement
+}
 
 function loadModel(id: string) {
   const bytes = gunzipSync(readFileSync(`public/models/${id}.glb.gz`))
@@ -30,8 +43,6 @@ test('every recruit and the deployed Sentry use the correct rig, materials and a
     assert.ok(rig.focus > 0 && Number.isFinite(rig.focus), id)
     assert.equal(rig.scene.position.y, profiles[id].lift)
     assert.deepEqual(rig.scene.scale.toArray(), Array(3).fill(profiles[id].scale))
-    assert.deepEqual([1, 2, 3].map(level => rig.size(level)), [1, 1.1, 1.2])
-    assert.equal(rig.size(100), profiles[id].sizeScales.at(-1))
     rig.damageScale(1)
     const damage = profiles[id].takeDamageScale
     assert.deepEqual(rig.scene.scale.toArray(), damage.map(s => profiles[id].scale * s))
@@ -65,6 +76,8 @@ test('every recruit and the deployed Sentry use the correct rig, materials and a
       assert.ok(Math.abs(rig.spec.strike * model.animations[1].duration - (attack.release ?? attack.impact)) < 1e-6)
       if (rig.spec.ranged) assert.ok(rig.muzzle, id)
       const other = new Rig(id, model, null, 1)
+      assert.deepEqual(other.space(), rig.space())
+      assert.equal(other.focus, rig.focus)
       const clearance = (clip: string, phase: number) => {
         rig.pose(clip, phase)
         rig.scene.updateMatrixWorld(true)
@@ -72,7 +85,7 @@ test('every recruit and the deployed Sentry use the correct rig, materials and a
       }
       const airborne = ['GriffinRider', 'DragonPup', 'IceDragon', 'FireDragon'].includes(id)
       assert.equal(rig.spec.altitude, 0, id)
-      assert.equal(rig.spec.scale, 1, id)
+      assert.ok(rig.spec.scale > 0 && Number.isFinite(rig.spec.scale), id)
       const height = clearance('idle', 0)
       assert.ok(airborne ? height > 1 && height < 2 : Math.abs(height) < .005, id)
       assert.ok(Math.abs(clearance('die', 1)) < .005, id)
@@ -198,7 +211,7 @@ test('every idle moves the skinned mesh, loops smoothly and leaves the rest pose
         assert.ok(Number.isFinite(distance), id)
         travel = Math.max(travel, distance)
         if (i === 24) assert.ok(distance < .01, id + ' jumps at the loop boundary')
-        if (rig.spec.altitude) assert.ok(p.y * rig.size(3) + rig.spec.altitude > 0, id + ' clips the ground')
+        if (rig.spec.altitude) assert.ok(p.y + rig.spec.altitude > 0, id + ' clips the ground')
         if (id === 'Reaper') assert.ok(p.y > 0, 'The scythe and cloak must float clear of the floor')
       }
     }
@@ -289,16 +302,19 @@ test('weapons stay in their grips through a complete idle and return after an at
     const hand = rig.scene.getObjectByName(wrist)!, prop = rig.scene.getObjectByName(weapon)!
     rig.pose('idle', 0)
     const local = () => hand.worldToLocal(prop.getWorldPosition(new Vector3()))
+    // Check the DW animation in its authored metres, before the per-unit
+    // visual fit. Hades models already convert from file units to metres.
+    const scale = authored(id) ? rig.spec.scale : 1
     const grip = local()
     const start = prop.getWorldPosition(new Vector3())
     let travel = 0
     for (let i = 1; i <= 47; i++) {
       rig.pose('idle', i / 47)
       const error = hand.localToWorld(grip.clone()).distanceTo(prop.getWorldPosition(new Vector3()))
-      assert.ok(error < .003, id + ' loses ' + weapon + ' at ' + i)
+      assert.ok(error / scale < .003, id + ' loses ' + weapon + ' at ' + i)
       travel = Math.max(travel, start.distanceTo(prop.getWorldPosition(new Vector3())))
     }
-    assert.ok(travel > .025, id + ' has no weapon movement')
+    assert.ok(travel / scale > .025, id + ' has no weapon movement')
     rig.pose(rig.spec.attack, rig.spec.strike, 10)
     rig.pose(rig.spec.attack, rig.spec.strike, 10.2)
     rig.pose('idle', 0, 11)
@@ -307,22 +323,47 @@ test('weapons stay in their grips through a complete idle and return after an at
   }
 })
 
+test('each recruit keeps its calibrated size at all three star levels', async () => {
+  const marker = mockMarker()
+  for (const id of ids) {
+    const model = await loadModel(id)
+    const models = new Models()
+    models.create = async key => new Rig(key, key === id ? model : await loadModel(key), new Texture())
+    const { frames } = fight([1, 2, 3].map(level => makeUnit(id, level)), [makeUnit(id)])
+    const frame = frames[0]
+    const { slots, previous: prior } = formation([frame])[0]
+    const actors = frame.lines[0].map(unit => new Actor(new Scene(), maps, unit, 0, marker))
+    const spaces = await Promise.all(actors.map(actor => actor.load(models)))
+    assert.deepEqual(spaces[1], spaces[0], id)
+    assert.deepEqual(spaces[2], spaces[0], id)
+    const view = lens(1280, 720, [frame], new Map(frame.lines.flat().map(u => [u.key, spaces[0]])))
+    // Check both the entrance and the settled formation, including Sentry's turret.
+    for (const shift of [.5, 1]) for (const actor of actors) {
+      actor.draw({ view, frame, slots, prior, time: 1, shift, action: .8, sinceHit: -1, motion: true })
+      const body = actor.root.children.find(child => child.visible)!
+      const expected = profiles[id === 'Sentry' && shift === 1 ? 'SentryFixed' : id].scale
+      const scale = body.getWorldScale(new Vector3())
+      assert.ok(scale.toArray().every(axis => Math.abs(axis - expected) < 1e-6), id)
+      assert.equal(actor.center.y, actors[0].center.y, id)
+    }
+  }
+})
+
 test('both teams face inward at a common angle in every idle slot', async () => {
   const team = () => Array.from({ length: 5 }, () => makeUnit('FireMage'))
   const { frames } = fight(team(), team())
   const frame = frames[0]
   const { slots, previous: prior } = formation(frames)[0]
-  const maps = { light: new CanvasTexture(), base: new CanvasTexture(), shadow: new CanvasTexture() }
-  const marker = { style: {}, classList: { toggle() {} }, lastElementChild: { style: {} } } as unknown as HTMLElement
+  const marker = mockMarker()
   const models = new Models()
   const model = await loadModel('FireMage')
   models.create = async id => new Rig(id, model, new Texture())
-  const size = (await models.create('FireMage', 0)).space(1)
+  const size = (await models.create('FireMage', 0)).space()
   const view = lens(1280, 720, [frame], new Map(frame.lines.flat().map(u => [u.key, size])))
   let angle: number | undefined
   for (const side of [0, 1] as const) for (const unit of frame.lines[side]) {
     const actor = new Actor(new Scene(), maps, unit, side, marker)
-    await actor.load(models, 1)
+    await actor.load(models)
     for (const motion of [true, false]) {
       actor.draw({ view, frame, slots, prior, time: 1, shift: 1, action: .5, sinceHit: -1, motion })
       const yaw = actor.root.rotation.y * (side ? 1 : -1)
@@ -336,13 +377,12 @@ test('both teams face inward at a common angle in every idle slot', async () => 
 test('waiting units follow battle time, stagger their motion and respect reduced motion', async () => {
   const { frames } = fight([makeUnit('Knight'), makeUnit('Footman')], [makeUnit('Zombie')])
   const frame = frames[0], unit = frame.lines[0][1]
-  const maps = { light: new CanvasTexture(), base: new CanvasTexture(), shadow: new CanvasTexture() }
-  const marker = { style: {}, classList: { toggle() {} }, lastElementChild: { style: {} } } as unknown as HTMLElement
+  const marker = mockMarker()
   const actor = new Actor(new Scene(), maps, unit, 0, marker)
   const rig = new Rig('Footman', await loadModel('Footman'), null)
   const models = new Models()
   models.create = async () => rig
-  const space = await actor.load(models, 1)
+  const space = await actor.load(models)
   const view = lens(1280, 720, [frame], new Map(frame.lines.flat().map(u => [u.key, space])))
   const { slots, previous: prior } = formation(frames)[0]
   const plume = rig.scene.getObjectByName('Plume')!
@@ -361,29 +401,96 @@ test('waiting units follow battle time, stagger their motion and respect reduced
   assert.ok(draw(2, false).distanceTo(rest) < .0001)
 })
 
+test('spell light tracks the projectile and clears when a shot is reused for an arrow', () => {
+  const scene = new Scene()
+  const shot = missile(scene, maps.light)
+  const spill = scene.children.find(obj => obj instanceof Mesh && obj.material.map === maps.light)
+  assert.ok(spill instanceof Mesh)
+  const start = new Vector3(-3,1,0), end = new Vector3(3,1,0)
+  shot.draw(start, end, 'IceDragon', .27)
+  assert.ok(spill.visible && spill.position.x < 0 && spill.position.y < start.y)
+  const opacity = spill.material.opacity
+  shot.draw(start, end, 'IceDragon', .4)
+  assert.ok(spill.position.x > 0 && spill.material.opacity < opacity, 'The pool dims as the shot rises')
+  shot.hide()
+  assert.ok(scene.children.every(obj => !obj.visible))
+  shot.draw(start, end, 'Archer', .4)
+  assert.equal(spill.visible, false)
+})
+
 test('ranged attack sockets resolve close to the animated units at release', async () => {
   for (const id of Object.keys(sockets) as RigId[]) {
     const rig = new Rig(id, await loadModel(id), new Texture())
     rig.pose(rig.spec.attack, rig.spec.strike)
     assert.ok(rig.muzzle, id)
     const origin = rig.muzzle.getWorldPosition(new Vector3()).add(new Vector3(0, rig.spec.altitude, 0))
-    assert.ok(origin.y > 0 && origin.y < rig.space(1).top + 1 && origin.length() < 5, id)
+    assert.ok(origin.y > 0 && origin.y < rig.space().top + 1 && origin.length() < 5, id)
   }
 })
 
-test('a three-star dragon scales once and carries its own flight height when it moves to the front', async () => {
+test('resizing flyers preserves the original clearance through dives and landings', async () => {
+  for (const id of ['GriffinRider', 'DragonPup', 'FireDragon', 'IceDragon'] as const) {
+    const glb = await loadModel(id)
+    const rig = new Rig(id, glb, null)
+    const original = new AnimationMixer(glb.scene)
+    const space = rig.space()
+    for (const clip of glb.animations) {
+      const reference = original.clipAction(clip).play()
+      for (let i = 0; i < 8; i++) {
+        const phase = i / 8
+        reference.time = phase * clip.duration
+        original.update(0)
+        glb.scene.updateMatrixWorld(true)
+        rig.pose(clip.name, phase)
+        rig.scene.updateMatrixWorld(true)
+        const raw = new Box3().setFromObject(glb.scene, true)
+        const fitted = new Box3().setFromObject(rig.scene, true)
+        const label = id + ' ' + clip.name + ' at ' + phase
+        assert.ok(Math.abs(fitted.min.y - raw.min.y) < .005, label)
+        assert.ok(Math.abs(fitted.getSize(new Vector3()).length() /
+          raw.getSize(new Vector3()).length() - rig.spec.scale) < .0001, label)
+        if (clip.name === 'die') continue
+        assert.ok(fitted.max.y <= space.top + .005, label)
+        assert.ok(-fitted.min.z <= space.front + .005 && fitted.max.z <= space.back + .005, label)
+      }
+      reference.stop()
+    }
+  }
+})
+
+test('large opposing flyers have casting room even before advancing to the front', async () => {
+  const { frames } = fight([makeUnit('Footman'), makeUnit('IceDragon',3)], [makeUnit('FireDragon',3)])
+  const sizes = new Map<number, Space>()
+  for (const unit of frames[0].lines.flat()) {
+    const rig = new Rig(unit.id, await loadModel(unit.id), null)
+    sizes.set(unit.key, rig.space())
+  }
+  for (const [w,h] of [[390,844],[1640,920]]) {
+    const view = lens(w,h,frames,sizes)
+    const [left,right] = frames[0].lines
+    const a = view.position(0,0,left), b = view.position(1,0,right)
+    assert.ok(b.x - a.x > sizes.get(left[1].key)!.front + sizes.get(right[0].key)!.front)
+    const opening = lens(w,h,[frames[0]],sizes)
+    assert.equal(opening.span, view.span)
+    assert.equal(opening.position(0,0,left).x, a.x)
+    for (const { lines } of frames) for (const side of [0,1]) {
+      if (lines[side].length) assert.equal(view.position(side,0,lines[side]).x, side ? b.x : a.x)
+    }
+  }
+})
+
+test('a three-star dragon keeps its original size and flight height when it moves to the front', async () => {
   const { frames } = fight([makeUnit('Footman'), makeUnit('FireDragon',3)], [makeUnit('Knight',3)])
   const unit = frames[0].lines[0][1]
   const beats = formation(frames)
   const promoted = beats.findIndex(beat => beat.slots.get(unit.key) === 0)
   assert.ok(promoted > 0)
-  const maps = { light: new CanvasTexture(), base: new CanvasTexture(), shadow: new CanvasTexture() }
-  const marker = { style: {}, classList: { toggle() {} }, lastElementChild: { style: {} } } as unknown as HTMLElement
+  const marker = mockMarker()
   const actor = new Actor(new Scene(), maps, unit, 0, marker)
   const models = new Models()
   const rig = new Rig('FireDragon', await loadModel('FireDragon'), new Texture())
   models.create = async () => rig
-  const size = await actor.load(models, unit.level)
+  const size = await actor.load(models)
   const sizes = new Map(frames[0].lines.flat().map(u => [u.key, u === unit ? size : {front:.7, back:.7, top:1.5}]))
   const view = lens(1280, 720, frames, sizes)
   for (const i of [0, promoted]) {
@@ -394,10 +501,10 @@ test('a three-star dragon scales once and carries its own flight height when it 
     assert.equal(actor.root.position.y, 0)
     actor.root.updateMatrixWorld(true)
     const clearance = new Box3().setFromObject(rig.scene, true).min.y
-    assert.ok(Math.abs(clearance - 1.57 * 1.2) < .03, 'The baked hover should not get a second lift')
+    assert.ok(Math.abs(clearance - 1.57) < .03, 'The baked hover should not get a second lift')
     assert.equal(actor.root.position.z, 0)
     const worldScale = rig.scene.getWorldScale(new Vector3())
-    for (const axis of worldScale.toArray()) assert.ok(Math.abs(axis - 1.2) < 1e-6)
+    for (const axis of worldScale.toArray()) assert.ok(Math.abs(axis - rig.spec.scale) < 1e-6)
   }
 })
 

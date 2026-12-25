@@ -119,7 +119,7 @@ try {
   assert.equal(publish.status, 200)
   const run = { ...newRun(235), round: 9 }
   run.squad = [{ ...makeUnit('Archer'), attack: 5, health: 5 }, null, null, null, null]
-  run.shop = (['FireMage', 'Archer', 'Sentry', 'Footman'] as const).map(id => ({ id, frozen: false }))
+  run.shop = (['FireMage', 'Archer', 'Sentry', 'Footman'] as const).map(id => ({ id }))
   run.items = [null, null]
   await page.addInitScript(run => {
     localStorage.setItem('rumble-row.run.v1', JSON.stringify({run, phase:'shop'}))

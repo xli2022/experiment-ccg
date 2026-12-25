@@ -27,6 +27,15 @@ const seed = () => Math.floor(Math.random() * 2 ** 32)
 function load(): GameSave {
   try {
     const save = JSON.parse(readStored('run.v1') ?? 'null')
+    // Older saves could hold individual offers. Keep every saved offer by freezing the shop.
+    const run = save?.run
+    if (run && !('shopFrozen' in run)) {
+      const stock = [...run.shop, ...run.items].filter(Boolean)
+      if (stock.every(o => typeof o.frozen === 'boolean')) {
+        run.shopFrozen = stock.some(o => o.frozen)
+        for (const o of stock) delete o.frozen
+      }
+    }
     if (validSave(save)) {
       if (save.phase === 'shop') return { run: save.run, phase: 'shop' }
       if (!save.opponent) return { run: save.run, phase: save.phase }
@@ -86,8 +95,8 @@ function Instructions() {
       <p>A new tier of stronger cards and items opens every two rounds, up to {tierLabel(OPENS.length)} in round {OPENS.at(-1)}. The shop gains a second item in round {GROWS.items} and a fourth card in round {GROWS.units}.</p></div></section>
     <section><Icon name="Elixir"/><div><h3>Use items</h3>
       <p>Supplies raise a unit’s attack and health for good. Gear stays on a unit and works in every battle, and new gear replaces the old. Click an item and then a unit, or drag it onto one.</p></div></section>
-    <section><Icon name="snow"/><div><h3>Save an offer for later</h3>
-      <p>Freeze the shop, a card or an item to keep it through rerolls and into the next round. Tap it and choose Freeze, or click its snowflake. Frozen offers thaw when you return from battle.</p></div></section>
+    <section><Icon name="snow"/><div><h3>Freeze the shop</h3>
+      <p>Freeze keeps all unsold cards and items together until the next round. You can still buy them or reroll to fill empty slots. Choose Thaw to unfreeze the whole shop early.</p></div></section>
     <section><Icon name="swords"/><div><h3>Lead from the right</h3>
       <p>Your squad is below the shop. The rightmost card leads and only leads trade blows, so the others help through their abilities. Some abilities work in the shop instead, and what they give is permanent. A card marked with a warning has no ally where its ability needs one. Survivors advance as units fall. Your squad recovers after battle.</p></div></section>
   </div>
@@ -186,13 +195,13 @@ function App() {
             onClick={()=>configure({ ...settings, music: !music })}>Music<i/></button>
           <button className="toggle" role="switch" aria-checked={motion}
             onClick={()=>configure({ ...settings, motion: !motion })}>Animations<i/></button>
-          <button className="action" onClick={()=>open('New run')}>New Run</button>
+          <button className="action" onClick={()=>open('New run')}><Icon name="reroll"/>New Run</button>
         </div>}
         {panel === 'New run' && <>
           <p>Starting a new run will replace your current squad and progress.</p>
           <div className="touch-actions">
             <button className="mini" onClick={()=>open(null)}>Cancel</button>
-            <button className="mini primary" onClick={reset}>Start new run</button>
+            <button className="mini primary" onClick={reset}><Icon name="reroll"/>Start new run</button>
           </div>
         </>}
       </section>

@@ -3,6 +3,7 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { asset } from '../assets.ts'
 import profiles from '../rigs.json' with { type: 'json' }
+import flight from '../flight.json' with { type: 'json' }
 import { teamEdge, unitSurface } from './surface.ts'
 import { idleClip, readyPhase } from './idle.ts'
 import type { Space } from './view.ts'
@@ -10,6 +11,8 @@ import type { UnitId } from '../units.ts'
 
 export type RigId = keyof typeof profiles
 type Side = 0 | 1
+type Envelope = { space: Space; focus: number }
+const airborne: Partial<Record<RigId, Envelope & { levels: Record<string, number[]> }>> = flight
 
 // Use the original node name from glTF. Three sanitizes dots and may append
 // a suffix when a weapon (e.g. Boomerang) has the same name as the scene.
@@ -60,6 +63,10 @@ export class Models {
   }
 }
 
+// A mirrored squad or a summon reuses the same idle envelope. Sampling
+// all skinned vertices across the cycle only needs to happen once per file.
+const measured = new WeakMap<GLTF, Envelope>()
+
 export class Rig {
   scene: T.Object3D
   private readonly surfaces = new Set<T.MeshPhongMaterial | T.MeshStandardMaterial>()
@@ -73,13 +80,15 @@ export class Rig {
   readonly muzzle?: T.Object3D
   readonly spec: typeof profiles[RigId]
   readonly focus: number
-  private readonly bounds: T.Box3
+  private readonly baseSpace: Space
   readonly id: RigId
 
   constructor(id: RigId, glb: GLTF, skin: T.Texture | null, team: Side = 0) {
     this.id = id
     const spec = this.spec = profiles[id]
-    const model = this.scene = clone(glb.scene)
+    const body = clone(glb.scene)
+    const hover = airborne[id]
+    const model = this.scene = hover ? new T.Group().add(body) : body
     const socket = sockets[id]
     let muzzle: T.Object3D | undefined
     model.scale.setScalar(spec.scale)
@@ -100,8 +109,17 @@ export class Rig {
       node.frustumCulled = false
     })
     this.muzzle = muzzle
-    this.mixer = new T.AnimationMixer(model)
+    this.mixer = new T.AnimationMixer(body)
     const bind = (clip: T.AnimationClip) => {
+      if (hover) {
+        // Scale about the animated feet, leaving the outer pivot on the
+        // ground. The correction blends alongside the original pose.
+        const floor = hover.levels[clip.name]
+        const offset = new T.NumberKeyframeTrack('.position[y]',
+          floor.map((_, i) => clip.duration * i / (floor.length - 1)),
+          floor.map(y => y * (1/spec.scale - 1)))
+        clip = new T.AnimationClip(clip.name, clip.duration, [...clip.tracks, offset])
+      }
       const action = this.mixer.clipAction(clip)
       action.clampWhenFinished = true
       action.setLoop(T.LoopOnce, 1)
@@ -121,17 +139,25 @@ export class Rig {
       this.idlePeriod = idle.duration * (flying ? 1.2 : 1)
     }
 
-    // Authored hovers include their full flight height and wing strokes.
-    this.pose('idle', 0)
-    model.updateMatrixWorld(true)
-    const bounds = this.bounds = new T.Box3().setFromObject(model, true)
-    this.focus = (bounds.min.y + bounds.max.y) * .5
-    const samples = 8
-    for (let i = flying ? 0 : 1; i < samples; i++) {
-      this.pose(flying ? spec.move : 'idle', i / samples)
+    // DW flyers already have bounds from the flight path measurement,
+    // including their reach during a dive. Other rigs use the idle cycle.
+    let envelope = hover ?? measured.get(glb)
+    if (!envelope) {
+      this.pose('idle', 0)
       model.updateMatrixWorld(true)
-      bounds.expandByObject(model, true)
+      const bounds = new T.Box3().setFromObject(model, true)
+      const focus = (bounds.min.y + bounds.max.y) * .5
+      const samples = 8
+      for (let i = flying ? 0 : 1; i < samples; i++) {
+        this.pose(flying ? spec.move : 'idle', i / samples)
+        model.updateMatrixWorld(true)
+        bounds.expandByObject(model, true)
+      }
+      envelope = { space: { front: -bounds.min.z, back: bounds.max.z, top: bounds.max.y }, focus }
+      measured.set(glb, envelope)
     }
+    this.baseSpace = envelope.space
+    this.focus = envelope.focus
     this.pose(spec.idle, 0)
     model.updateMatrixWorld(true)
   }
@@ -143,19 +169,12 @@ export class Rig {
     this.pose('idle', (time * rate / this.idlePeriod + key * .382) % 1, time)
   }
 
-  // Rumble Row stars select the zero-based size tiers of Hades' Animator.
-  size(level: number) {
-    const tiers = this.spec.sizeScales
-    return tiers[T.MathUtils.clamp(level - 1, 0, tiers.length - 1)]
-  }
-
-  space(level: number): Space {
-    const size = this.size(level)
+  space(): Space {
     const radius = this.spec.radius
     return {
-      front: Math.max(radius, -this.bounds.min.z) * size,
-      back: Math.max(radius, this.bounds.max.z) * size,
-      top: this.spec.altitude + this.bounds.max.y * size,
+      front: Math.max(radius, this.baseSpace.front),
+      back: Math.max(radius, this.baseSpace.back),
+      top: this.spec.altitude + this.baseSpace.top,
     }
   }
 

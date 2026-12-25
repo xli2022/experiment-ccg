@@ -17,7 +17,7 @@ const slot = (i: number) => page.locator(`[data-slot="${i}"] .card-button`)
 const squad = () => page.locator('.squad-row .slot .card-name').allTextContents()
 const preview = page.locator('.mobile-unit')
 const inspector = page.locator('.squad-inspector')
-const devices = [[640,360], [740,320], [844,390], [810,550], [1024,768], [1180,820], [568,320]]
+const devices = [[320,568], [390,844], [540,840], [640,360], [740,320], [844,390], [810,550], [1024,768], [1180,820], [568,320]]
 const insets = (width: number) => ({
   left: width === 844 ? 44 : 0,
   right: width === 844 ? 44 : 0,
@@ -34,7 +34,8 @@ async function checkTargets(selector: string, count: number) {
   const boxes = await page.locator(selector).evaluateAll(nodes => nodes.map(el => {
     const { left, right, top, bottom, width, height } = el.getBoundingClientRect()
     const point = document.elementFromPoint(left + width/2, top + height/2)
-    return { left, right, top, bottom, width, height, hittable: el.contains(point) }
+    const clipped = el.matches('.action, .mini') && el.scrollWidth > el.clientWidth + 1
+    return { left, right, top, bottom, width, height, hittable: el.contains(point), clipped }
   }))
   assert.equal(boxes.length, count)
   const { width, height } = page.viewportSize()!
@@ -43,6 +44,7 @@ async function checkTargets(selector: string, count: number) {
     const desc = `${width}×${height} ${selector} ${JSON.stringify(b)}`
     assert.ok(b.left >= safe.left && b.right <= width - safe.right && b.top >= 0 && b.bottom <= height - safe.bottom, desc)
     assert.ok(Math.round(b.width) >= 44 && Math.round(b.height) >= 44 && b.hittable, desc)
+    assert.ok(!b.clipped, desc)
   }
 }
 
@@ -86,12 +88,19 @@ try {
     await offer(2).tap()
     await preview.waitFor()
     await settle(preview)
-    await checkTargets('.mobile-unit button', 3)
+    await checkTargets('.mobile-unit button', 2)
+    assert.equal(await preview.getByRole('button', { name: /Freeze|Thaw/ }).count(), 0)
     await preview.locator('.close').tap()
     await ware(0).tap()
     await page.getByRole('dialog', { name: 'Buy item' }).waitFor()
     await settle(preview)
-    await checkTargets('.mobile-item button', 3)
+    await checkTargets('.mobile-item button', 2)
+    assert.equal(await preview.getByRole('button', { name: /Freeze|Thaw/ }).count(), 0)
+    assert.ok(await preview.evaluate(el => {
+      const art = el.querySelector('.preview-item')!.getBoundingClientRect()
+      const info = el.querySelector('.unit-info')!.getBoundingClientRect()
+      return art.bottom <= info.top || art.right <= info.left
+    }), 'Item artwork is clear of its description')
     await preview.locator('.close').tap()
     assert.deepEqual(await squad(), [])
   }
@@ -129,15 +138,21 @@ try {
   await page.keyboard.press('Escape')
   await preview.waitFor({ state: 'detached' })
   assert.deepEqual(await squad(), [])
+  await button('Freeze').tap()
+  assert.equal(await page.locator('.offer.frozen').count(), 3)
+  assert.equal(await page.locator('.ware.frozen').count(), 1)
+  assert.ok(await button('Reroll for 1 gold').isDisabled())
+  await ware(0).tap()
+  assert.equal(await preview.getByRole('button', { name: /Freeze|Thaw/ }).count(), 0)
+  await preview.locator('.close').tap()
   await offer(2).tap()
-  await preview.getByRole('button', { name: 'Freeze' }).tap()
-  assert.equal(await page.locator('.frozen').count(), 1)
-  await offer(2).tap()
-  await preview.getByRole('button', { name: 'Thaw' }).tap()
-  await offer(2).tap()
+  assert.equal(await preview.getByRole('button', { name: /Freeze|Thaw/ }).count(), 0)
   await size(844, 390)
   await preview.locator('.primary').tap()
   assert.deepEqual(await squad(), ['Alligator'])
+  assert.equal(await page.locator('.frozen').count(), 3)
+  await button('Thaw').tap()
+  assert.equal(await page.locator('.frozen').count(), 0)
   await swipe(offer(0), slot(2), 'pointer')
   assert.deepEqual(await squad(), ['Alligator'])
   await swipe(offer(0), slot(2), 'escape')
@@ -196,8 +211,18 @@ try {
   await button('Battle speed 2x').waitFor()
   await button('Resume').tap()
   await button('Skip').tap()
-  await button('View battle log').tap()
-  await button('Hide battle log').tap()
+  await settle(page.locator('.outcome'))
+  for (const [width, height] of devices) {
+    await size(width, height)
+    await checkTargets('.outcome button', 2)
+    const advance = button('Next Round')
+    const before = await advance.boundingBox()
+    await button('View battle log').tap()
+    assert.equal(await button('Hide battle log').getAttribute('aria-expanded'), 'true')
+    await checkTargets('.outcome button', 2)
+    assert.deepEqual(await advance.boundingBox(), before, 'Next Round stays in place when the log opens')
+    await button('Hide battle log').tap()
+  }
   await button('Next Round').tap()
   await page.locator('.shop-row').waitFor()
   await size(1024, 768)
@@ -210,7 +235,7 @@ try {
   await swipe(ware(0), slot(0))
   assert.equal(await page.locator('.shop-row .ware.empty').count(), 2)
   assert.deepEqual(errors, [])
-  console.log(`Verified safe areas, taps, drags, cancellation, items, merges and battles across ${devices.length} landscape phone and tablet sizes.`)
+  console.log(`Verified safe areas, taps, drags, cancellation, items, merges, battles and results across ${devices.length} phone and tablet sizes.`)
 } finally {
   await browser.close()
 }

@@ -74,15 +74,15 @@
   border-radius: inherit;
   transition: opacity .26s ease;
 }
-.rank {
+.unit-card .rank {
   display: flex;
   position: absolute;
   top: -4.3cqi;
   left: -4.6cqi;
   filter: drop-shadow(0 .9cqi var(--ink));
 }
-.rank .icon { width: 19.5cqi; height: 19.5cqi; }
-.rank-2 .icon, .rank-3 .icon { width: 17cqi; height: 17cqi; margin-right: -1.35cqi; }
+.unit-card .rank .icon { width: 19.5cqi; height: 19.5cqi; }
+.unit-card .rank-2 .icon, .unit-card .rank-3 .icon { width: 17cqi; height: 17cqi; margin-right: -1.35cqi; }
 .card-name {
   display: flex;
   position: absolute;
@@ -155,26 +155,15 @@
 .vacancy .i-plus { width: 23cqi; height: 23cqi; rotate: -5deg; }
 .sold { opacity: .77; }
 .sold-label { font: 400 14cqi var(--display); color: var(--cream); rotate: -7deg; }
-.lock, .upgrade {
+.upgrade {
   position: absolute;
-  right: .5cqi; top: .5cqi;
-  width: 21cqi; height: 21cqi;
-  border-radius: 50%;
   border: max(1px,1.5cqi) solid var(--ink);
-  background: #8bdde7;
   box-shadow: 0 1cqi var(--ink);
   color: var(--ink);
-  font-size: 12cqi;
-  opacity: 0;
-  transition: opacity .15s, transform .15s;
-}
-.slot:focus-within .lock, .frozen .lock { opacity: 1; }
-.upgrade {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 1cqi;
-  opacity: 1;
   border-radius: 3cqi;
   width: 47cqi;
   height: 15cqi;
@@ -253,7 +242,6 @@
 /* Container units resolve against the slot only from inside it. */
 .stack { display: flex; flex-direction: column; gap: 6cqi; height: 100%; }
 .ware { position: relative; flex: 1; min-height: 0; }
-.ware:hover, .ware:focus-within { z-index: 2; }
 .item-tile {
   display: flex;
   flex-direction: column;
@@ -296,7 +284,6 @@
   font: 400 10.5cqi var(--display);
 }
 .ware.empty .icon { width: 12cqi; height: 12cqi; }
-.ware .lock { width: 19cqi; height: 19cqi; right: -2.5cqi; top: -3.4cqi; font-size: 11cqi; }
 .ware.frozen .item-tile { background-color: #bbf3ff; box-shadow: inset 0 -2cqi #75b8e2, 0 0 0 1.5cqi #67ddff, 0 4cqi var(--ink); }
 .ware.armed .item-tile { box-shadow: inset 0 -2.3cqi #e1b282, 0 0 0 1.7cqi var(--gold), 0 4cqi var(--ink); }
 .ware.armed .card-button { transform: translateY(-4%); filter: drop-shadow(0 0 6px #ffc548); }
@@ -340,8 +327,6 @@
   100% { transform: none; }
 }
 @media (hover: hover) {
-  .shop-board:not(.dragging) .slot:not(.supplies):hover .lock, .shop-board:not(.dragging) .ware:hover .lock { opacity: 1; }
-  .lock:hover { transform: scale(1.12); }
   .shop-board:not(.dragging) .slot:not(.supplies):hover .card-button { transform: translateY(-1.5%); }
   .shop-board:not(.dragging) .ware:not(.armed):hover .card-button { transform: translateY(-3%); }
   .game:not(.no-motion) .shop-board:not(.dragging) .card-button:hover .unit-card {

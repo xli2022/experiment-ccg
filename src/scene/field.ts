@@ -55,15 +55,28 @@ function pennant(side: number) {
 // Hades' forest arena is painted lengthwise. Turn it across the screen and
 // sample the interior clearing, keeping its round stone inlay at the clash.
 function forestPath() {
-  const plane = new T.PlaneGeometry(1, 1, 32, 4)
+  // Bake the soft patches of canopy shade into the path once. Lighting
+  // stays attached to the ground as the camera pushes in for a strike.
+  const plane = new T.PlaneGeometry(1, 1, 96, 40)
   const uv = plane.attributes.uv
+  const tint = new T.BufferAttribute(new Float32Array(uv.count * 3), 3)
+  const shade = new T.Color(0x6781ae), sun = new T.Color(0xffebba)
+  const color = new T.Color()
   for (let i = 0; i < uv.count; i++) {
     const x = uv.getX(i) - .5
     const z = .58 - uv.getY(i)
     const along = .542 + x * (.48 - .125*x)
     uv.setXY(i, .5 + z*.39, 1 - along)
+    const u = x + z*.18
+    const leaves = Math.sin(30*u+Math.sin(z*20)) * Math.cos(11*z-5*x)
+      + .48*Math.cos(75*u+26*z) + .23*Math.sin(119*u-62*z)
+    const clearing = Math.exp(-14*u*u - 18*z*z)
+    const light = T.MathUtils.smoothstep(.39 + .62*clearing + .22*leaves - z*z*1.85, 0, 1)
+    color.lerpColors(shade, sun, light).multiplyScalar(.69 + .26*clearing)
+    tint.setXYZ(i, color.r, color.g, color.b)
   }
-  const stone = new T.MeshLambertMaterial({color:0xd2dfda})
+  plane.setAttribute('color', tint)
+  const stone = new T.MeshLambertMaterial({ vertexColors: true })
   const floor = new T.Mesh(plane, stone)
   const tiles = new T.TextureLoader().loadAsync(asset('art/arena6.webp')).then(texture => {
     texture.colorSpace = T.SRGBColorSpace
@@ -76,26 +89,53 @@ function forestPath() {
   return { floor, tiles }
 }
 
+// A translucent curtain just in front of the ridge puts the shafts of
+// sunlight behind the players, including units flying above the horizon.
+function sunbeams() {
+  const map = paint(512, 256, ctx => {
+    const rays = ctx.createLinearGradient(0, 0, 512, 220)
+    for (const [start, width, strength] of [
+      [.34,.12,.21], [.46,.045,.3], [.56,.13,1], [.69,.037,.68], [.75,.072,.48], [.87,.12,.34],
+    ]) {
+      rays.addColorStop(start, '#fff4b300')
+      rays.addColorStop(start + width*.52, `rgba(255,244,179,${strength})`)
+      rays.addColorStop(start + width, '#fff4b300')
+    }
+    ctx.fillStyle = rays
+    ctx.fillRect(0,0,512,256)
+    const fade = ctx.createLinearGradient(0,0,0,256)
+    fade.addColorStop(0,'transparent')
+    fade.addColorStop(.38,'white')
+    fade.addColorStop(.68,'#ffffffbc')
+    fade.addColorStop(1,'transparent')
+    ctx.globalCompositeOperation = 'destination-in'
+    ctx.fillStyle = fade
+    ctx.fillRect(0,0,512,256)
+  })
+  return new T.Mesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({
+    map, transparent:true, opacity:.18, depthWrite:false,
+  }))
+}
+
 export function field(scene: T.Scene) {
-  const sun = new T.DirectionalLight(0xffefc1, 2.28)
-  sun.position.set(5.5, 7, -4.4)
+  const sun = new T.DirectionalLight(0xffe2aa, 3.25)
+  sun.position.set(7, 17, -8)
   sun.castShadow = true
-  Object.assign(sun.shadow.camera, { left:-12, right:12, bottom:-11, top:11, near:.1, far:26 })
+  Object.assign(sun.shadow.camera, { left:-12, right:12, bottom:-11, top:11, near:1, far:38 })
   sun.shadow.camera.updateProjectionMatrix()
-  sun.shadow.mapSize.set(2048,2048)
-  sun.shadow.bias = -.00029
-  sun.shadow.normalBias = .022
-  sun.shadow.radius = 2.9
-  const rim = new T.DirectionalLight(0x97caff, 1.52)
-  rim.position.set(-3.5, 1.6, -4)
-  const key = new T.DirectionalLight(0xffefd4, 1.88)
-  key.position.set(-2, 4.8, 7)
-  scene.add(new T.HemisphereLight(0xbfdcff,0xb3c19f,1.19),sun,rim,key)
+  sun.shadow.bias = -.00019
+  sun.shadow.normalBias = .017
+  const rim = new T.DirectionalLight(0x8eccff, 1.85)
+  rim.position.set(-5, 1, -4)
+  const key = new T.DirectionalLight(0xfff2e5, 1.82)
+  key.position.set(-1, 2.5, 7)
+  scene.add(new T.HemisphereLight(0xc5dfff,0xb196a8,1.18),sun,rim,key)
 
   const { floor, tiles } = forestPath()
   const cliff = new T.Mesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({color:0x0f2b38}))
   const back = new T.Group(), front = new T.Group()
-  scene.add(floor,cliff,back,front)
+  const rays = sunbeams()
+  scene.add(floor,cliff,back,front,rays)
   const farGrass = meadow(false), nearGrass = meadow(true)
   back.add(farGrass.bank)
   front.add(nearGrass.bank)
@@ -109,12 +149,20 @@ export function field(scene: T.Scene) {
   let width=0, height=0
   return {
     tiles,
-    resize({span,vertical,portrait}: Lens) {
+    resize({span,vertical,portrait}: Lens, renderWidth: number) {
       width=span
       height=vertical
+      // Match shadow texels to the projected lane. A phone in portrait
+      // needs only a quarter as many shadow pixels as a desktop.
+      const resolution = renderWidth / span < 52 ? 1024 : 2048
+      sun.shadow.mapSize.setScalar(resolution)
+      sun.shadow.map?.setSize(resolution, resolution)
+      sun.shadow.radius = 3.8 * resolution / 2048
       // The edge of the ridge stays above the combat lane at either camera angle.
       const far=-vertical*(portrait ? .262 : .402)
       const near=vertical*(portrait ? .421 : .551)
+      rays.scale.set(span*1.02, vertical*.6, 1)
+      rays.position.set(0,vertical*.3,far*.42)
       floor.scale.set(Math.max(span*1.01, vertical*1.30),near-far,1)
       floor.position.z=(near+far)*.5
       cliff.scale.set(span*1.03,vertical,1)

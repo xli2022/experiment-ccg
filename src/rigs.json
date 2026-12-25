@@ -1,7 +1,7 @@
 {
   "Footman": {
     "source": "dw",
-    "scale": 1,
+    "scale": 0.715,
     "turn": true,
     "sizeScales": [
       1,
@@ -30,7 +30,7 @@
   },
   "Archer": {
     "source": "dw",
-    "scale": 1,
+    "scale": 0.762,
     "turn": true,
     "sizeScales": [
       1,
@@ -59,7 +59,7 @@
   },
   "Boomerang": {
     "source": "dw",
-    "scale": 1,
+    "scale": 0.946,
     "turn": true,
     "sizeScales": [
       1,
@@ -88,7 +88,7 @@
   },
   "DarkMage": {
     "source": "dw",
-    "scale": 1,
+    "scale": 0.925,
     "turn": true,
     "sizeScales": [
       1,
@@ -117,7 +117,7 @@
   },
   "IceMage": {
     "source": "dw",
-    "scale": 1,
+    "scale": 0.811,
     "turn": true,
     "sizeScales": [
       1,
@@ -146,7 +146,7 @@
   },
   "Valkyrie": {
     "source": "dw",
-    "scale": 1,
+    "scale": 0.986,
     "turn": true,
     "sizeScales": [
       1,
@@ -175,7 +175,7 @@
   },
   "Blunderbuss": {
     "source": "dw",
-    "scale": 1,
+    "scale": 0.778,
     "turn": true,
     "sizeScales": [
       1,
@@ -204,7 +204,7 @@
   },
   "Cleric": {
     "source": "dw",
-    "scale": 1,
+    "scale": 0.84,
     "turn": true,
     "sizeScales": [
       1,
@@ -233,7 +233,7 @@
   },
   "Knight": {
     "source": "dw",
-    "scale": 1,
+    "scale": 0.86,
     "turn": true,
     "sizeScales": [
       1,
@@ -262,7 +262,7 @@
   },
   "GriffinRider": {
     "source": "dw",
-    "scale": 1,
+    "scale": 0.94,
     "turn": true,
     "sizeScales": [
       1,
@@ -291,7 +291,7 @@
   },
   "FireMage": {
     "source": "dw",
-    "scale": 1,
+    "scale": 0.786,
     "turn": true,
     "sizeScales": [
       1,
@@ -320,7 +320,7 @@
   },
   "Sniper": {
     "source": "dw",
-    "scale": 1,
+    "scale": 0.791,
     "turn": true,
     "sizeScales": [
       1,
@@ -682,7 +682,7 @@
   },
   "Alligator": {
     "source": "dw",
-    "scale": 1,
+    "scale": 1.113,
     "turn": true,
     "sizeScales": [
       1,
@@ -711,7 +711,7 @@
   },
   "Squirrel": {
     "source": "dw",
-    "scale": 1,
+    "scale": 0.595,
     "turn": true,
     "sizeScales": [
       1,
@@ -740,7 +740,7 @@
   },
   "ShadowWolf": {
     "source": "dw",
-    "scale": 1,
+    "scale": 0.994,
     "turn": true,
     "sizeScales": [
       1,
@@ -769,7 +769,7 @@
   },
   "DragonPup": {
     "source": "dw",
-    "scale": 1,
+    "scale": 0.71,
     "turn": true,
     "sizeScales": [
       1,
@@ -798,7 +798,7 @@
   },
   "Infector": {
     "source": "dw",
-    "scale": 1,
+    "scale": 0.804,
     "turn": true,
     "sizeScales": [
       1,
@@ -827,7 +827,7 @@
   },
   "Mushroom": {
     "source": "dw",
-    "scale": 1,
+    "scale": 1.003,
     "turn": true,
     "sizeScales": [
       1,
@@ -856,7 +856,7 @@
   },
   "Toad": {
     "source": "dw",
-    "scale": 1,
+    "scale": 0.696,
     "turn": true,
     "sizeScales": [
       1,
@@ -885,7 +885,7 @@
   },
   "Spider": {
     "source": "dw",
-    "scale": 1,
+    "scale": 0.76,
     "turn": true,
     "sizeScales": [
       1,
@@ -914,7 +914,7 @@
   },
   "SlimeGiant": {
     "source": "dw",
-    "scale": 1,
+    "scale": 0.957,
     "turn": true,
     "sizeScales": [
       1,
@@ -943,7 +943,7 @@
   },
   "Treant": {
     "source": "dw",
-    "scale": 1,
+    "scale": 1.271,
     "turn": true,
     "sizeScales": [
       1,
@@ -972,7 +972,7 @@
   },
   "FireDragon": {
     "source": "dw",
-    "scale": 1,
+    "scale": 1.624,
     "turn": true,
     "sizeScales": [
       1,
@@ -1001,7 +1001,7 @@
   },
   "IceDragon": {
     "source": "dw",
-    "scale": 1,
+    "scale": 1.809,
     "turn": true,
     "sizeScales": [
       1,

@@ -1,16 +1,39 @@
 import * as T from 'three'
 import type { RigId } from './rig.ts'
 
-// DW materials already contain their painted colour, normal and metal maps.
-// Echo the base ring at grazing angles without recolouring faces or armour.
+// Reflect a soft sky and sun in DW's metal maps. The orthographic camera
+// gives us a constant eye direction, so no HDR environment map is needed.
 export function teamEdge(source: T.MeshStandardMaterial, side: 0 | 1) {
   const material = source.clone()
   if (material.map) material.map.anisotropy = 4
+  material.normalScale.multiplyScalar(.74)
   material.onBeforeCompile = shader => {
-    shader.uniforms.sideLight = { value: new T.Color(side ? 0xff5741 : 0x479dff) }
-    shader.fragmentShader = 'uniform vec3 sideLight;\n' + shader.fragmentShader.replace(
+    shader.uniforms.sideLight = { value: new T.Color(side ? 0xff593b : 0x3cacff) }
+    shader.fragmentShader = 'uniform vec3 sideLight;\n' + shader.fragmentShader
+      .replace('#include <roughnessmap_fragment>', `
+        #include <roughnessmap_fragment>
+        roughnessFactor = max(roughnessFactor, .34);
+      `).replace(
       '#include <opaque_fragment>', `
-        outgoingLight += sideLight * .32 * pow(1. - saturate(normal.z), 3.);
+        // At subpixel edges MSAA may extrapolate a vertex colour below
+        // zero. Clamp before the square root used for metal reflections.
+        vec3 paint = max(diffuseColor.rgb, vec3(0.));
+        float top = smoothstep(-.48,.72,normal.y);
+        float rim = 1. - saturate(normal.z);
+        float gloss = 1. - roughnessFactor;
+        vec3 ray = reflect(vec3(0.,0.,-1.),normal);
+        float sky = smoothstep(-.16,.28,ray.y) * (1. - smoothstep(.36,.94,ray.y));
+        float glint = pow(saturate(dot(ray,vec3(.51,.68,.526))),16.);
+        vec3 bounce = mix(vec3(.24,.14,.23),vec3(.16,.23,.38),top);
+        vec3 metal = paint * mix(vec3(.28,.19,.24), vec3(.56,.73,.96), top);
+        metal += (.085 + sqrt(paint)) * (vec3(.25,.44,.77)*sky + vec3(1.32,1.02,.63)*glint)
+          * (.24 + gloss);
+        outgoingLight += mix(paint*bounce, metal, metalnessFactor);
+        // Soft light on sun-facing hair and shoulders. Reflect the colour
+        // of the team ring most strongly along the lower silhouette.
+        vec3 edge = mix(sideLight,vec3(1.38,.91,.45),top);
+        outgoingLight += edge * rim*rim * (.12 + .42*rim);
+        outgoingLight += vec3(.003,.004,.009);
         #include <opaque_fragment>
       `,
     )
@@ -41,7 +64,7 @@ export function unitSurface(id: RigId, map: T.Texture) {
       uniform vec3 finish;
       uniform bool warmSkin;
     ` + shader.fragmentShader.replace('#include <opaque_fragment>', `
-      vec3 paint = diffuseColor.rgb;
+      vec3 paint = max(diffuseColor.rgb, vec3(0.));
       float skin = warmSkin ? smoothstep(.12,.49,paint.r) * smoothstep(.025,.14,paint.r-paint.b)
         * smoothstep(.24,.54,paint.b/max(.02,paint.g)) : 0.;
       // Brass trim appears on both cloth and armour. Use the paint for

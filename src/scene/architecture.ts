@@ -17,8 +17,8 @@ export function meadow(near: boolean) {
     wind.push(sway)
   }
 
-  const palette = near ? [0x267f6c,0x64aa42,0x1a8265,0x209773,0x247657] :
-    [0x58ac42,0x86c53e,0x599a24,0xa7cb38,0x41772f]
+  const palette = near ? [0x226668,0x579a51,0x18746a,0x268679,0x264f62] :
+    [0x429361,0x77b95a,0x549649,0x9fbd54,0x286656]
   for (let i = 0; i < 445; i++) {
     const x = rand()*21-10.5
     const z = near ? .08+rand()*1.9 : rand()*.61
@@ -64,7 +64,7 @@ export function meadow(near: boolean) {
   geometry.setAttribute('wind',new T.Float32BufferAttribute(wind,1))
   geometry.computeVertexNormals()
   const time = {value:0}
-  const mat = new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:0x06150c})
+  const mat = new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:near ? 0x071527 : 0x192e39})
   mat.onBeforeCompile = shader => {
     shader.uniforms.time = time
     shader.vertexShader = 'uniform float time; attribute float wind;\n' +
@@ -79,27 +79,32 @@ export function meadow(near: boolean) {
 
 export function cairn(side: number) {
   const group = new T.Group()
-  const rock = new T.DodecahedronGeometry(1)
-  const slate = new T.MeshLambertMaterial({color:0x7c8890, flatShading:true})
-  for (let i=0; i<7; i++) {
-    const block=new T.Mesh(rock,slate)
+  const rocks = new T.InstancedMesh(new T.DodecahedronGeometry(1),
+    new T.MeshLambertMaterial({ color:0x758099, flatShading:true }), 7)
+  rocks.castShadow = true
+  const block = new T.Object3D()
+  for (let i=0; i<rocks.count; i++) {
     block.position.set(.42*Math.sin(i*5.1),.07+.047*i,.28*Math.cos(i*1.52))
     block.scale.set(.42-i*.035,.18+.09*Math.sin(i)**2,.37)
     block.rotation.set(i*.03,i*.65,Math.cos(i)*.21)
-    block.castShadow = true
-    group.add(block)
+    block.updateMatrix()
+    rocks.setMatrixAt(i, block.matrix)
+    rocks.setColorAt(i, new T.Color().setScalar(.69 + i*.067))
   }
   const quartz = new T.MeshPhongMaterial({
-    color:0x0ab5ed, emissive:0x054199, specular:0x99ffff, shininess:15, flatShading:true,
+    color:side < 0 ? 0x23ccff : 0xff6338, emissive:side < 0 ? 0x0868c7 : 0xc7311d,
+    specular:0xfffbe6, shininess:15, flatShading:true,
   })
-  const shard = new T.OctahedronGeometry()
-  for (let i=0;i<3;i++) {
-    const crystal = new T.Mesh(shard,quartz)
+  const quartzCluster = new T.InstancedMesh(new T.OctahedronGeometry(),quartz,3)
+  const crystal = new T.Object3D()
+  for (let i=0;i<quartzCluster.count;i++) {
     crystal.position.set(side*(.26+.19*i),.34,.23)
     crystal.scale.set(.15,i===1?.54:.33,.15)
     crystal.rotation.set(.2,.73*i,-side*(i*.42-.18))
-    group.add(crystal)
+    crystal.updateMatrix()
+    quartzCluster.setMatrixAt(i, crystal.matrix)
   }
+  group.add(rocks,quartzCluster)
   const wood = new T.MeshLambertMaterial({color:0x663b26})
   const pole = new T.Mesh(new T.CylinderGeometry(.032,.064,2.14,6),wood)
   pole.position.set(.063*side,1.1,0)

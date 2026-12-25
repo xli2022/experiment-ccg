@@ -2,13 +2,20 @@ import assert from 'node:assert/strict'
 import { pathToFileURL } from 'node:url'
 import { chromium, type Page } from 'playwright-core'
 import { newRun, nextRound, shopMove } from '../src/game.ts'
-import { ids, roster, type UnitId } from '../src/units.ts'
+import { ids, makeUnit, roster, type UnitId } from '../src/units.ts'
 
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL ?? 'chrome', headless: true })
 const errors: string[] = []
 const file = pathToFileURL('dist/RumbleRow.html').href
 const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
 const sizes = [[390,844], [768,1024], [1024,1024], [1280,720], [1920,800]]
+
+function actionStyle(page: Page, name: string) {
+  return button(page, name).evaluate(el => {
+    const { backgroundColor, borderTopColor, color, fontFamily, fontSize, letterSpacing, textTransform } = getComputedStyle(el)
+    return { backgroundColor, borderTopColor, color, fontFamily, fontSize, letterSpacing, textTransform }
+  })
+}
 
 async function layout(page: Page, selector: string, count: number) {
   const rects = await page.locator(selector).evaluateAll(nodes => nodes.map(node => {
@@ -175,6 +182,7 @@ async function play(fallback: boolean) {
   const prepared = await page.locator('.squad-row .card-name').allTextContents()
   assert.equal(prepared.length, 5)
   assert.equal(prepared.at(-1), 'Footman')
+  const primary = await actionStyle(page, 'Battle')
   await button(page, 'Battle').click()
   assert.match(await page.locator('.army').first().innerText(), /Your Squad/i)
   await page.locator('.preparing').waitFor({ state: 'detached' })
@@ -192,9 +200,12 @@ async function play(fallback: boolean) {
     await layout(page, '.tag, .matchup, .playbyplay, .arena .controls', 13)
     const tags = await page.locator('.tag').evaluateAll(nodes => nodes.map(el => {
       const r = el.getBoundingClientRect()
-      return { x: r.x + r.width/2, y: r.top }
+      return { x: r.x + r.width/2, y: r.top, font: getComputedStyle(el).fontSize }
     }).sort((a,b) => a.x - b.x))
     assert.ok(tags.every(t => Math.abs(t.y - tags[0].y) < 1))
+    if (width <= 930) {
+      assert.ok(tags.every(t => t.font === tags[0].font), 'Phone labels keep reserve stats as large as lead stats')
+    }
     // Large wings and tails increase the space between individual allies.
     const slot = await page.locator('.arena').evaluate(el => parseFloat(getComputedStyle(el).getPropertyValue('--slot-width')))
     assert.ok(tags[5].x - tags[4].x > 2 * slot, 'Leave two standard slots between the leads')
@@ -222,16 +233,156 @@ async function play(fallback: boolean) {
   }
   await page.getByRole('dialog', { name: 'Victory' }).waitFor({ timeout: 25000 })
   await page.locator('.award img').evaluate(el => (el as HTMLImageElement).decode())
+  await page.setViewportSize({ width: 1280, height: 720 })
+  assert.deepEqual(await actionStyle(page, 'Next Round'), primary, 'Next Round matches the Battle button')
+  assert.equal(await button(page, 'Next Round').locator('.i-flag').count(), 1)
   await button(page, 'Next Round').click()
   await button(page, 'Battle').waitFor()
   await page.close()
 }
 
+async function preparationTips() {
+  const page = await browser.newPage({ offline: true, reducedMotion: 'reduce' })
+  const run = {
+    ...newRun(48), round: 4,
+    squad: [makeUnit('Footman'), null, makeUnit('FireMage'), null, makeUnit('Squirrel')],
+    items: [{ id: 'Rations' }, { id: 'Whetstone' }],
+  }
+  await page.addInitScript(run => localStorage.setItem('rumble-row.run.v1', JSON.stringify({ run, phase: 'shop' })), run)
+  await page.goto(file)
+  const check = async (name: string) => {
+    const tip = page.locator('.slot .tip:visible')
+    assert.deepEqual(await tip.locator('h3').allTextContents(), [name])
+    assert.ok(await tip.evaluate(el => {
+      // Passive tooltips let clicks through. Enable hit testing just for the paint-order check.
+      const { left, top, width, height, right, bottom } = el.getBoundingClientRect()
+      el.style.pointerEvents = 'auto'
+      const clear = [0.2, 0.5, 0.8].every(y => el.contains(document.elementFromPoint(left + width/2, top + y*height)))
+      el.style.removeProperty('pointer-events')
+      return clear && left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight
+    }), name + ' tooltip stays on screen and above other cards')
+  }
+  const offer = page.locator('.offer .card-button').nth(2)
+  const items = page.locator('.ware .card-button')
+  await page.locator('[data-slot="2"] .card-button').click()
+  await page.keyboard.press('Escape')
+  await offer.hover()
+  await check('Alligator')
+  await items.last().click()
+  await items.first().hover()
+  await check('Rations')
+  // Tab with the mouse parked on the item, then move back to the cards.
+  await page.keyboard.press('Tab')
+  await check('Squirrel')
+  await page.locator('[data-slot="0"] .card-button').hover()
+  await check('Footman')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await offer.hover()
+  await check('Alligator')
+  await page.close()
+}
+
+async function shopFreeze() {
+  const page = await browser.newPage({ offline: true })
+  // An older save with one item frozen should retain the player's squad and all offers.
+  const { shopFrozen: _, ...run } = shopMove(newRun(7137), ['buy', 0])
+  const legacy = { ...run, shop: run.shop.map(o => o && { ...o, frozen: false }),
+    items: run.items.map(o => o && { ...o, frozen: true }) }
+  await page.addInitScript(run => {
+    const key = 'rumble-row.run.v1'
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ run, phase: 'shop' }))
+  }, legacy)
+  await page.goto(file)
+  await button(page, 'Thaw').waitFor()
+  assert.equal(await page.locator('.squad-row .card-name').textContent(), 'Footman')
+  assert.equal(await page.locator('.shop-row .frozen').count(), 3)
+  assert.equal(await page.locator('.shop-row button:not(.card-button)').count(), 0)
+  for (const target of ['.offer', '.ware']) {
+    await page.locator(target + ' .card-button').first().click({ button: 'right' })
+    assert.equal(await page.locator('.shop-row .frozen').count(), 3)
+  }
+  await button(page, 'Thaw').click()
+  await button(page, 'Freeze').waitFor()
+  await page.reload()
+  await button(page, 'Freeze').waitFor()
+  assert.equal(await page.locator('.shop-row .frozen').count(), 0)
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('rumble-row.run.v1')!).run),
+    { ...run, shopFrozen: false })
+  await page.close()
+}
+
+async function damageNumbers() {
+  // Valkyrie hits for 4, gains 3 attack, then deals a lethal 7. Watch both transitions.
+  const page = await browser.newPage({ offline: true, viewport: { width: 960, height: 540 } })
+  const run = { ...newRun(48), round: 4, items: [null, null], squad: [makeUnit('Valkyrie'), null, null, null, null] }
+  const opponent = { source: 'demo', round: run.round, squad: [makeUnit('DragonPup')] }
+  await page.addInitScript(save => {
+    localStorage.setItem('rumble-row.run.v1', JSON.stringify(save))
+    localStorage.setItem('rumble-row.settings', JSON.stringify({ audio: false, music: false, motion: true, speed: 2 }))
+  }, { run, phase: 'battle', opponent })
+  await page.goto(file)
+  const hits = await page.locator('.marker.side-1.leading').evaluate(async marker => {
+    const label = marker.querySelector<HTMLElement>('.change')!
+    const events: { text: string; opacity: number[] }[] = []
+    let last = ''
+    const limit = performance.now() + 15000
+    while (!document.querySelector('.outcome') && performance.now() < limit) {
+      await new Promise(requestAnimationFrame)
+      const opacity = label.getClientRects().length
+        ? Number(getComputedStyle(label).opacity) * Number(getComputedStyle(marker).opacity) : 0
+      const text = opacity > 0 ? label.textContent : ''
+      if (text && text !== last) events.push({ text, opacity: [] })
+      if (text) events.at(-1)!.opacity.push(opacity)
+      last = text
+    }
+    return events
+  })
+  assert.deepEqual(hits.map(hit => hit.text), ['−4', '−7'])
+  for (const { text, opacity } of hits) {
+    assert.ok(opacity.length > 1 && opacity[0] === 1, text + ' appears at full strength for a readable hit')
+    assert.ok(opacity.every((v, i) => !i || v <= opacity[i-1]), text + ' never flashes back after fading')
+  }
+  await page.close()
+}
+
+async function battleStars() {
+  const page = await browser.newPage({ offline: true, reducedMotion: 'reduce' })
+  const squad = [makeUnit('Footman',3), makeUnit('FireMage',2), makeUnit('Beamdrone'),
+    makeUnit('Alligator',3), makeUnit('DragonPup',2)]
+  const run = { ...newRun(760), squad }
+  const opponent = { source: 'demo', round: run.round, squad: squad.toReversed() }
+  await page.addInitScript(save => localStorage.setItem('rumble-row.run.v1', JSON.stringify(save)),
+    { run, phase: 'battle', opponent })
+  await page.goto(file)
+  await page.locator('.marker.leading .tag').first().waitFor()
+  await button(page, 'Pause').click()
+  for (const [width, height] of [[390,844], [844,390], [1280,720]]) {
+    await page.setViewportSize({ width, height })
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    await layout(page, '.tag, .matchup, .playbyplay, .arena .controls', 13)
+    for (const [side, team] of [squad, opponent.squad].entries()) {
+      const counts = await page.locator(`.side-${side} .tag`).evaluateAll(tags => tags.map(tag => {
+        const stats = tag.querySelector('.vitals span')!.getBoundingClientRect()
+        return Array.from(tag.querySelectorAll('.i-star')).filter(icon => {
+          const star = icon.getBoundingClientRect()
+          return star.width > 0 && star.bottom <= stats.top
+        }).length
+      }))
+      assert.deepEqual(counts, team.map(u => u.level), 'Stars above the stats match each unit on side ' + side)
+    }
+  }
+  await page.close()
+}
+
 try {
+  await preparationTips()
+  await shopFreeze()
+  await damageNumbers()
+  await battleStars()
   await play(false)
   await play(true)
   assert.deepEqual(errors, [])
-  console.log('Verified the straight lineup, squad separation, card order, combat, results and graphics fallback at five sizes.')
+  console.log('Verified preparation tooltips, shop freezing, damage numbers, unit stars, squad separation, card order, combat, results and graphics fallback.')
 } finally {
   await browser.close()
 }

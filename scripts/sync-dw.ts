@@ -82,10 +82,12 @@ for (const id of Object.keys(roster) as (keyof typeof roster)[]) {
   const { sizeScales, takeDamageScale, radius, ranged } = profiles[id]
   if (!(strike > 0 && strike < 1) || ranged !== (attack.extras?.release !== undefined))
     throw new Error('Unexpected attack cue on ' + id)
-  // The DW rig is already in world units and animates its own flight height.
-  // Keep game stats and the outer star scale independent of its root motion.
+  // Keep the Hades silhouette calibration across texture or animation
+  // refreshes. Only a first-time DW import starts at the file's own scale.
+  const previous = profiles[id]
+  const scale = 'source' in previous && previous.source === 'dw' ? previous.scale : 1
   rigs[id] = {
-    source: 'dw', scale: 1, turn: true, sizeScales, takeDamageScale, radius,
+    source: 'dw', scale, turn: true, sizeScales, takeDamageScale, radius,
     altitude: 0, lift: 0, ranged, idle: 'idle', move: 'move', attack: 'attack', die: 'die',
     strike, special: null, stride: move.extras?.speed ? Number(move.extras.speed) * duration(move) : null,
   }

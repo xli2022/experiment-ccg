@@ -67,6 +67,7 @@ export function playback(canvas: HTMLCanvasElement, battle: Battle, settings: ()
   let ready = false, disposed = false, finished = false
   let index = 0, elapsed = 0, time = 0, last = 0, raf = 0
   let impacted = false, sounded = false
+  let stillFrame = -1
 
   function syncAudio() {
     const { stopped, speed, audio } = settings()
@@ -80,6 +81,10 @@ export function playback(canvas: HTMLCanvasElement, battle: Battle, settings: ()
     const beat = beats[index]
     const shift = beat.advance && motion ? clamp(elapsed / beat.advance) : 1
     const action = clamp((elapsed - beat.advance) / beat.act)
+    // With reduced motion the board is static between events. Leave the
+    // clock, audio and damage labels running, and redraw for death fades.
+    const still = !motion && stillFrame === index
+    if (still && action < hitAt) return
     const push = frame.kind === 'clash' ? .028 * Math.sin(action * Math.PI) ** 2 : 0
     view.camera.zoom = motion ? 1 + push + .045 * Math.max(0, 1 - time / 1.32) ** 2 : 1
     view.camera.updateProjectionMatrix()
@@ -87,6 +92,8 @@ export function playback(canvas: HTMLCanvasElement, battle: Battle, settings: ()
     const moment = { frame, previous, view, shift, action, time, motion, slots: beat.slots, prior: beat.previous,
       sinceHit: (action - hitAt) * beat.act }
     for (const actor of actors.values()) actor.draw(moment)
+    if (still && !frame.lines.some(line => line.some(unit => unit.health <= 0))) return
+    stillFrame = motion ? -1 : index
     missiles.forEach(m => m.hide())
     if (motion && action > releaseAt && action < hitAt) {
       frame.strikes.forEach(({ from, to }, i) => {
@@ -103,10 +110,11 @@ export function playback(canvas: HTMLCanvasElement, battle: Battle, settings: ()
     if (disposed || !canvas.clientWidth || !canvas.clientHeight) return
     view = lens(canvas.clientWidth, canvas.clientHeight, ready ? battle.frames : [], sizes)
     canvas.parentElement!.style.setProperty('--slot-width', view.slotWidth + 'px')
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2, 2400 / view.width, Math.sqrt(3200000 / (view.width * view.height))))
-    renderer.setSize(view.width, view.height, false)
+    const ratio = Math.min(window.devicePixelRatio, 2, 2400 / view.width, Math.sqrt(3200000 / (view.width * view.height)))
+    renderer.setDrawingBufferSize(view.width, view.height, ratio)
     post?.resize(view)
-    world.resize(view)
+    world.resize(view, canvas.width)
+    stillFrame = -1
     if (ready) draw()
   }
 
@@ -156,7 +164,7 @@ export function playback(canvas: HTMLCanvasElement, battle: Battle, settings: ()
     const marker = canvas.parentElement!.querySelector<HTMLElement>(`[data-key="${unit.key}"]`)!
     const actor = new Actor(scene, maps, unit, side, marker)
     actors.set(unit.key, actor)
-    return actor.load(models, unit.level).then(space => sizes.set(unit.key, space))
+    return actor.load(models).then(space => sizes.set(unit.key, space))
   })
   void Promise.all([...loads, world.tiles]).then(() => {
     if (disposed) return

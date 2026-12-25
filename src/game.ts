@@ -21,8 +21,8 @@ const stocked = (round: number) => ids.filter(id => cards[id].tier <= tierAt(rou
 const shelved = (round: number) => itemIds.filter(id => items[id].tier <= tierAt(round))
 // Leveling up is rewarded with a card one tier above the shop's.
 const rewardTier = (round: number) => Math.min(TIERS, tierAt(round) + 1)
-export type Offer = { id: UnitId; frozen: boolean }
-export type Ware = { id: ItemId; frozen: boolean }
+export type Offer = { id: UnitId }
+export type Ware = { id: ItemId }
 export type Run = {
   seed: number
   rolls: number
@@ -31,6 +31,7 @@ export type Run = {
   lives: number
   gold: number
   squad: (Unit | null)[]
+  shopFrozen: boolean
   shop: (Offer | null)[]
   items: (Ware | null)[]
 }
@@ -47,16 +48,17 @@ function random(seed: number) {
 function pick<T>(choices: T[], rng: () => number): T {
   return choices[Math.floor(rng() * choices.length)]
 }
-const offer = (id: UnitId): Offer => ({ id, frozen: false })
 const title = (unit: Unit) => roster[unit.id].name
 export const compact = (squad: Run['squad']) => squad.filter((u): u is Unit => !!u)
+export const hasStock = (run: Run) => run.shop.some(Boolean) || run.items.some(Boolean)
 
 export function newRun(seed: number, tutorial = true): Run {
   const run: Run = {
     round: 1, lives: LIVES, wins: 0, gold: GOLD, seed, rolls: 0,
     squad: Array<Unit | null>(SIZE).fill(null),
-    shop: [offer('Footman'), offer('FireMage'), offer('Alligator')],
-    items: [{ id: 'Rations', frozen: false }],
+    shopFrozen: false,
+    shop: [{ id: 'Footman' }, { id: 'FireMage' }, { id: 'Alligator' }],
+    items: [{ id: 'Rations' }],
   }
   return tutorial ? run : restock(run, true)
 }
@@ -81,14 +83,17 @@ export function mergeIndex(run: Run, id: UnitId) {
 function restock(run: Run, newRound: boolean): Run {
   const rolls = run.rolls + 1
   const rng = random(run.seed + Math.imul(rolls, 0x9e3779b9))
-  const used = new Set(run.shop.flatMap(o => o?.frozen ? [o.id] : []))
+  // A frozen shop only restocks sold slots and newly unlocked slots.
+  const held = run.shopFrozen ? run.shop : []
+  const supplies = run.shopFrozen ? run.items : []
+  const used = new Set(held.flatMap(o => o ? [o.id] : []))
   const pool = stocked(run.round)
-  const slots = Array.from({ length: unitSlots(run.round) }, (_, i) => run.shop[i] ?? null)
-  // The round a tier opens, its first shop always shows one of the new cards.
+  const slots = Array.from({ length: unitSlots(run.round) }, (_, i) => held[i] ?? null)
+  // Show a newly unlocked card if there's room for one.
   const debut = newRound && run.round > 1 && OPENS.includes(run.round)
-    ? slots.findLastIndex(o => !o?.frozen) : -1
+    ? slots.lastIndexOf(null) : -1
   const shop = slots.map((o, i) => {
-    if (o?.frozen) return { ...o, frozen: !newRound }
+    if (o) return o
     const available = pool.filter(id => !used.has(id))
     const upgradeable = (id: UnitId) => run.squad.some(u => u?.id === id && u.level < MAX_LEVEL)
     const copies = available.filter(upgradeable)
@@ -96,25 +101,25 @@ function restock(run: Run, newRound: boolean): Run {
     const next = i === debut ? pick(available.filter(id => cards[id].tier === tierAt(run.round)), rng)
       : pick(improve && copies.length ? copies : available, rng)
     used.add(next)
-    return offer(next)
+    return { id: next }
   })
   const shelf = shelved(run.round)
-  const taken = new Set(run.items.flatMap(o => o?.frozen ? [o.id] : []))
+  const taken = new Set(supplies.flatMap(o => o ? [o.id] : []))
   const wares = Array.from({ length: itemSlots(run.round) }, (_, i): Ware => {
-    const o = run.items[i]
-    if (o?.frozen) return { ...o, frozen: !newRound }
+    const o = supplies[i]
+    if (o) return o
     const fresh = shelf.filter(id => !taken.has(id))
     const next = pick(fresh.length ? fresh : shelf, rng)
     taken.add(next)
-    return { id: next, frozen: false }
+    return { id: next }
   })
-  return { ...run, rolls, shop, items: wares }
+  return { ...run, rolls, shop, items: wares, shopFrozen: run.shopFrozen && !newRound }
 }
 
 export function canReroll(run: Run): boolean {
   // An empty squad must still be able to recruit after the roll.
   const reserve = run.squad.some(Boolean) ? 0 : PRICE
-  return run.gold > reserve && [...run.shop, ...run.items].some(o => !o?.frozen)
+  return run.gold > reserve && (!run.shopFrozen || run.shop.includes(null) || run.items.includes(null))
 }
 
 export function reroll(run: Run): Run {
@@ -122,14 +127,14 @@ export function reroll(run: Run): Run {
   return restock({ ...run, gold: run.gold - 1 }, false)
 }
 
-// Freeze or thaw one card, one item, or the whole shop.
-export function freeze(run: Run, index?: number, item = false): Run {
-  const frozen = [...run.shop, ...run.items].some(o => o && !o.frozen)
-  const set = <T extends { frozen: boolean }>(list: (T | null)[], mine: boolean) => list.map((o, i) => {
-    if (!o || (index != null && (!mine || index !== i))) return o
-    return { ...o, frozen: index == null ? frozen : !o.frozen }
-  })
-  return { ...run, shop: set(run.shop, !item), items: set(run.items, item) }
+export function freeze(run: Run): Run {
+  return hasStock(run) ? { ...run, shopFrozen: !run.shopFrozen } : run
+}
+
+function purchase(run: Run, squad: Run['squad'], shop: Run['shop'], items: Run['items']): Run {
+  const next = { ...run, squad, shop, items, gold: run.gold - PRICE }
+  if (!hasStock(next)) next.shopFrozen = false
+  return next
 }
 
 // The card that takes the place of the copy that leveled a unit up.
@@ -139,7 +144,7 @@ function reward(run: Run, index: number): Offer | null {
   const merged = compact(run.squad).reduce((n, u) => n + u.xp, 0)
   const rng = random(run.seed ^ Math.imul(run.rolls * 64 + merged * 8 + index + 1, 0x85ebca6b))
   rng()
-  return pool.length ? offer(pick(pool, rng)) : null
+  return pool.length ? { id: pick(pool, rng) } : null
 }
 
 // Shop actions report what abilities did in `notes`, for the player to read.
@@ -188,7 +193,7 @@ export function recruit(run: Run, index: number, destination?: number, notes: st
     gain(ally, boost, boost)
     notes.push(`${title(ally)} gains +${boost}/+${boost}.`)
   }
-  return { ...run, squad, shop, gold: run.gold - PRICE }
+  return purchase(run, squad, shop, run.items)
 }
 
 // Give an item to the unit in a squad slot. An item for the whole squad needs no slot.
@@ -213,7 +218,7 @@ export function use(run: Run, index: number, slot?: number, notes: string[] = []
   }
   const wares = run.items.slice()
   wares[index] = null
-  return { ...run, squad, items: wares, gold: run.gold - PRICE }
+  return purchase(run, squad, run.shop, wares)
 }
 
 export function swap(run: Run, from: number, to: number): Run {
@@ -299,7 +304,7 @@ export function score(run: Run, outcome: Outcome) {
 export type ShopMove =
   | ['buy', number] | ['buy', number, number] | ['use', number] | ['use', number, number]
   | ['sell', number] | ['swap', number, number]
-  | ['freeze'] | ['freeze', number] | ['hold', number] | ['roll']
+  | ['freeze'] | ['roll']
 
 export function shopMove(run: Run, move: ShopMove, notes?: string[]): Run {
   switch (move[0]) {
@@ -307,8 +312,7 @@ export function shopMove(run: Run, move: ShopMove, notes?: string[]): Run {
     case 'use': return use(run, move[1], move[2], notes)
     case 'sell': return sell(run, move[1], notes)
     case 'swap': return swap(run, move[1], move[2])
-    case 'freeze': return freeze(run, move[1])
-    case 'hold': return freeze(run, move[1], true)
+    case 'freeze': return freeze(run)
     case 'roll': return reroll(run)
   }
 }
@@ -352,14 +356,16 @@ export function validSave(value: Save): boolean {
   if (!value?.run || !['shop', 'battle', 'result'].includes(value.phase)) return false
   const r = value.run
   const integer = (n: number) => Number.isSafeInteger(n) && n >= 0
-  const shelf = <T extends string>(list: ({ id: T; frozen: boolean } | null)[], size: number, legal: (id: T) => boolean) =>
+  const shelf = <T extends string>(list: ({ id: T } | null)[], size: number, legal: (id: T) => boolean) =>
     Array.isArray(list) && list.length === size &&
-    list.every(o => o === null || (o && legal(o.id) && typeof o.frozen === 'boolean'))
+    list.every(o => o === null || (o && legal(o.id) && !('frozen' in o)))
   return [r.round, r.wins, r.lives, r.seed, r.rolls, r.gold].every(integer) &&
     r.round > 0 && r.wins < GOAL && r.lives > 0 && r.lives <= LIVES &&
+    typeof r.shopFrozen === 'boolean' &&
     shelf(r.shop, unitSlots(r.round), id => ids.includes(id) && cards[id].tier <= rewardTier(r.round)) &&
     unique(r.shop.filter(o => o !== null)) &&
     shelf(r.items, itemSlots(r.round), id => shelved(r.round).includes(id)) &&
+    (!r.shopFrozen || hasStock(r)) &&
     Array.isArray(r.squad) && r.squad.length === SIZE &&
     validSquad(r.squad.filter(u => u !== null), r.round) &&
     (r.squad.some(Boolean) ||

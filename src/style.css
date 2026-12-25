@@ -22,6 +22,7 @@
   --board: calc(var(--card) * 5 + var(--gap) * 4);
   --header: calc(84 * var(--u));
   --button: calc(65 * var(--u));
+  --primary-size: calc(33 * var(--u));
   color: var(--cream);
   background: var(--ink);
   font-family: var(--body);
@@ -116,7 +117,7 @@ h1 span {
   paint-order: stroke fill;
 }
 h1 b { font-weight: inherit; color: var(--gold); }
-.resources {
+.resources, .tally {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -126,9 +127,10 @@ h1 b { font-weight: inherit; color: var(--gold); }
   font: 400 calc(28 * var(--u))/1 var(--numbers);
   background: var(--paper), var(--ink);
   box-shadow: 0 .11em 0 #7d343c;
+  color: var(--cream);
 }
-.resources>span { position: relative; display: inline-flex; gap: .28em; align-items: center; padding: 0 .78em; height: 100%; }
-.resources>span+span::before {
+:is(.resources, .tally)>span { position: relative; display: inline-flex; gap: .28em; align-items: center; padding: 0 .78em; height: 100%; }
+:is(.resources, .tally)>span+span::before {
   content: '';
   position: absolute;
   top: 21%; bottom: 21%; left: 0;
@@ -137,8 +139,8 @@ h1 b { font-weight: inherit; color: var(--gold); }
   background: #ffe9bd54;
 }
 .resources .round-label { font-size: .81em; text-transform: uppercase; }
-.resources .goal { margin-left: -.12em; color: #dac5bc; font-size: .76em; }
-.resources .icon { width: 1.25em; height: 1.25em; }
+:is(.resources, .tally) .goal { margin-left: -.12em; color: #dac5bc; font-size: .76em; }
+:is(.resources, .tally) .icon { width: 1.25em; height: 1.25em; }
 .resources>span:last-child { color: var(--gold); }
 nav { display: flex; align-items: center; justify-self: end; gap: calc(14 * var(--u)); }
 .round-button {
@@ -151,7 +153,7 @@ nav { display: flex; align-items: center; justify-self: end; gap: calc(14 * var(
   box-shadow: inset 0 -.07em #dfb282, 0 .065em var(--ink);
   transition: transform .15s;
 }
-.round-button:nth-child(even) { rotate: 5deg; }
+nav .round-button:nth-child(even) { rotate: 5deg; }
 .round-button .icon { width: 65%; height: 65%; }
 .round-button .i-help { width: 57%; height: 57%; }
 .board {
@@ -193,7 +195,7 @@ h2 {
   background: var(--paper), var(--ink);
   clip-path: polygon(0 6%, 9% 9%, 8% 3%, 73% 6%, 93% 1%, 100% 7%, 95% 43%, 99% 44%, 96% 58%, 100% 94%, 60% 97%, 8% 94%, 0 100%, 4% 56%, 1% 57%, 5% 43%);
 }
-.heading i, .battle::after {
+.heading i, .action.primary::after {
   position: absolute;
   right: calc(100% + .14em);
   width: .85em;
@@ -252,6 +254,7 @@ h2 {
   height: var(--button);
   padding: 0 .99em .1em;
   min-width: 6.8em;
+  white-space: nowrap;
   transition: filter .15s, transform .15s;
 }
 .action>.icon { width: 1.27em; height: 1.27em; }
@@ -259,21 +262,24 @@ h2 {
 .cost { display: inline-flex; gap: .18em; align-items: center; font: 400 1em/1 var(--numbers); }
 .cost .icon { width: 1.2em; height: 1.2em; }
 .freeze { --face: #98e3e6; --edge: #56acbd; }
-.freeze.iced { --face: #67caec; --edge: #4290c7; box-shadow: inset 0 0 .3em white, 0 .16em var(--ink); }
+.freeze[aria-pressed="true"] { --face: #67caec; --edge: #4290c7; }
 .primary { --face: var(--gold); --edge: #eb8329; }
-.battle {
-  margin-left: auto;
-  font-size: calc(33 * var(--u));
+.action.primary {
   letter-spacing: .04em;
-  min-width: calc(269 * var(--u));
-  height: calc(66 * var(--u));
   transform: rotate(-1.2deg);
 }
-.battle:enabled::after { content: ''; right: 103%; top: 24%; }
-.battle .i-swords { width: 1.42em; height: 1.42em; }
-@media (max-width: 1000px) { .battle::after { display: none; } }
+.action.primary > .icon { width: 1.42em; height: 1.42em; }
+.battle {
+  margin-left: auto;
+  font-size: var(--primary-size);
+  min-width: calc(269 * var(--u));
+  height: calc(66 * var(--u));
+}
+@media (min-width: 1001px) {
+  .action.primary:enabled::after { content: ''; right: 103%; top: 24%; }
+}
 @media (hover: hover) {
   .round-button:hover, .action:enabled:hover, .mini:enabled:hover { filter: brightness(1.08); transform: translateY(-.1em) rotate(-2deg); }
 }
-.round-button:active, .action:enabled:active, .mini:active { transform: translateY(2px); filter: brightness(.94); }
+.round-button:active, .action:enabled:active, .mini:enabled:active { transform: translateY(2px); filter: brightness(.94); }
 .no-motion *, .no-motion *::after, .no-motion *::before { transition: none !important; animation: none !important; }

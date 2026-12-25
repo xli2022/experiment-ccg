@@ -24,12 +24,17 @@ export function trail() {
       uniform vec3 tint;
       uniform float energy;
       void main() {
-        float d = abs(2.*v.y-1.);
-        float hot = 1. - smoothstep(.02,.21,d);
-        float falloff = pow(1. - d, 1.85);
-        float edge = .44 * (1.-smoothstep(.0,.046,abs(d-.68)));
-        vec3 color = tint * (1.84*falloff+edge) + vec3(.83,.79,.68)*hot;
-        gl_FragColor = vec4(color, energy*smoothstep(.0,.76,v.x));
+        // At multisampled edges the pixel centre can lie outside the
+        // strip. A negative base to pow() leaves black specks in bloom.
+        float d = min(1.,abs(2.*v.y-1.));
+        float hot = 1. - smoothstep(.025,.18,d);
+        float falloff = pow(1. - d, 2.2);
+        float edge = .64 * (1.-smoothstep(.0,.071,abs(d-.71))) * (1.-smoothstep(.69,1.,v.x));
+        vec3 color = tint * (1.96*falloff+edge) + vec3(1.18,1.14,1.)*hot;
+        // The transparent canvas sits on a painted sky. Fade coverage
+        // with light output so the unlit strip edges leave the sky clear.
+        float coverage = min(1., max(color.r,max(color.g,color.b)));
+        gl_FragColor = vec4(color/max(coverage,.001), coverage*energy*smoothstep(.0,.76,v.x));
         #include <colorspace_fragment>
       }`,
   })
@@ -110,7 +115,7 @@ export function spray() {
           direction.y -= t*.78
           point.quaternion.setFromUnitVectors(axis, direction.normalize())
         }
-        point.scale.set(.023, rising ? .078 : (i%3 ? .065 : .19)*(1-t), .023)
+        point.scale.set(.029, rising ? .091 : (i%3 ? .089 : .24)*(1-t), .029)
         point.scale.multiplyScalar((1-.54*t) * (.85+.36*Math.sin(i*3.3)))
         point.updateMatrix()
         particles.setMatrixAt(i, point.matrix)

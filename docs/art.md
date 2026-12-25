@@ -24,7 +24,7 @@ Each faction has six portraits facing left and six facing right. For nearly head
 
 Open a portrait in the guide to see the [complete picture](gallery.jpg) without the card crop, frame or badges. Use the arrows or swipe to browse. Escape closes the picture and returns focus to the card.
 
-The [DW importer](../scripts/sync-dw.ts) copies the 48 paintings from the unit folders. The Hades import preserves these files. When adding a unit, place its illustration in `public/units/<UnitId>.webp` and check it at both shop and gallery sizes. Start with the full painting centered. If needed, set the width and horizontal and vertical offsets in `framing` as percentages of the picture area. Check the face and signature equipment with three stars and the freeze badge visible.
+The [DW importer](../scripts/sync-dw.ts) copies the 48 paintings from the unit folders. The Hades import preserves these files. When adding a unit, place its illustration in `public/units/<UnitId>.webp` and check it at both shop and gallery sizes. Start with the full painting centered. If needed, set the width and horizontal and vertical offsets in `framing` as percentages of the picture area. Check the face and signature equipment with three stars and the frozen shop effect visible.
 
 ### Robot portraits
 
@@ -34,15 +34,25 @@ In the [shop](robot-shop.jpg), Boomwalker’s bright lens sits just below the br
 
 ## The forest arena
 
-The [3D field](../src/scene/field.ts) uses the same valley as a distant backdrop. The [model importer](../scripts/sync-models.ts) reads the baked material for Hades’ Arena 6 and converts its ground texture to a [2048 × 2048 WebP](../public/art/arena6.webp). The field maps the clearing across a horizontal plane, rotating the path to align with the two squads and centering the stone inlay between the lead units. The floor receives real-time shadows.
+The [3D field](../src/scene/field.ts) uses the same valley as a distant backdrop. The [model importer](../scripts/sync-models.ts) reads the baked material for Hades’ Arena 6 and converts its ground texture to a [2048 × 2048 WebP](../public/art/arena6.webp). The field maps the clearing across a horizontal plane, rotating the path to align with the two squads and centering the stone inlay between the lead units. Warm sunlight falls across the centre stones. Vertex colours on the path soften into cool shade under the trees. The floor also receives real-time shadows, with the shadow resolution matched to the projected size of the fighters.
 
-The [verges](../src/scene/architecture.ts) are triangle meshes with vertex colors. A vertex shader bends the foliage in the wind. Each bank draws in a single call. The flags ripple above rocks and blue crystals, and [instanced leaves](../src/scene/atmosphere.ts) drift along the edges. These animations share the battle clock and respect pause and reduced motion.
+The [verges](../src/scene/architecture.ts) are triangle meshes with vertex colors. A vertex shader bends the foliage in the wind. Each bank draws in a single call. The flags ripple above instanced rocks and crystals in each team's colour. [Leaves and pollen](../src/scene/atmosphere.ts) share one draw call. These animations share the battle clock and respect pause and reduced motion.
 
-The [renderer](../src/scene/finish.ts) adds depth-based contact shading and a soft glow when floating-point color buffers are available. The fallback uses the same units, backdrop, arena, lighting and camera.
+The [renderer](../src/scene/finish.ts) uses the depth of the combat line to keep fighters sharp as the grass softens in front of and behind them. Light from sparks, polished metal and spells blooms at quarter resolution. Both effects share the final colour pass with contact shading. On devices without floating-point colour buffers, the game draws the lit scene directly. The interface stays sharp on both paths.
+
+The [team rings](../src/scene/effects.ts) combine the contact shadow, coloured rim and gold inlays in one decal. Spell light travels along the ground and fades as the projectile rises. Impacts send a separate ripple across the stones.
 
 ## Character models
 
-The [Human and Monster lineup](battle.jpg) uses DW's complete animated scenes. The importer keeps the skeleton, weights, tangents, vertex colours and animation samples. It packs the embedded images as WebP, with a maximum side of 1024 pixels for colour and normal maps and 512 for metallic roughness. The [battle material](../src/scene/surface.ts) adds a blue or red edge light to match the team's base ring. Unlit effects retain their own colours.
+The [Human and Monster lineup](battle.jpg) uses DW's complete animated scenes. The importer keeps the skeleton, weights, tangents, vertex colours and animation samples. It packs the embedded images as WebP, with a maximum side of 1024 pixels for colour and normal maps and 512 for metallic roughness. The [battle material](../src/scene/surface.ts) uses the metal and roughness maps to reflect a cool sky and warm sunlight. A blue or red edge light echoes the team's base ring. Unlit effects retain their own colours.
+
+### Battle sizes
+
+The [size importer](../scripts/sync-sizes.ts) reads each Hades model's prefab scale. Robot and Undead models use that scale directly. For each DW replacement, the importer measures the silhouette of both models from each side of the desktop battle camera at 128 pixels per metre. It gives equal weight to idle and movement. The square root of the ratio of the two average areas gives one uniform scale for all four animations. A long spear or tail counts only where it fills pixels.
+
+The battle uses each model’s `scale` at every star level. The imported `sizeScales` remain in the rig data for reference. The [stat bars](../src/Arena.tsx) show the same gold stars as the shop cards.
+
+For Griffin Rider and the three DW dragons, the importer also records [ground clearance](../src/flight.json) throughout each clip. The [rig](../src/scene/rig.ts) scales the body about that moving height so dives and landings follow the original animation. The [camera](../src/scene/view.ts) reserves space for both lead units to cast at once, including when three-star dragons advance later in the battle.
 
 ### Hades models for Robot and Undead units
 

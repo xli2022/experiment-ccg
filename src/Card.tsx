@@ -1,5 +1,5 @@
 import { cards, items, numeral, roster, skillText, tierLabel, XP, type ItemId, type Unit, type UnitId } from './units.ts'
-import { Icon } from './Icons.tsx'
+import { Icon, Stars } from './Icons.tsx'
 import { PRICE } from './game.ts'
 import { asset } from './assets.ts'
 
@@ -85,9 +85,7 @@ export function Card({ unit }: { unit: Unit }) {
       <span><Icon name="sword"/>{attack}</span>
       <span><Icon name="heart"/>{Math.max(health, 0)}</span>
     </span>
-    <span className={'rank rank-' + level} aria-label={level === 1 ? '1 star' : level + ' stars'}>
-      {Array.from({ length: level }, (_, i) => <Icon key={i} name="star"/>)}
-    </span>
+    <Stars level={level}/>
     {have > 0 && <span className="pips" aria-label={`${have} of ${need} copies to the next star`}>
       {Array.from({ length: need }, (_, i) => <i key={i} className={i < have ? 'on' : ''}/>)}
     </span>}
