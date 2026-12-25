@@ -4,7 +4,7 @@ A TypeScript auto-battler with 48 regular units from the local Hades project. Bu
 
 ![Rumble Row shop with three cards and an item above an empty squad](docs/preview.jpg)
 
-[Browse all 48 cards](docs/cards.jpg), [watch the idle animations](docs/idle.mp4), [compare the lineup angles](docs/facing.jpg) or [watch an earlier two-round playthrough](docs/playthrough.mp4).
+[Browse all 48 cards](docs/cards.jpg), [watch the earlier idle animations](docs/idle.mp4), [compare the lineup angles](docs/facing.jpg) or [watch an earlier two-round playthrough](docs/playthrough.mp4).
 
 ## Play
 
@@ -62,11 +62,11 @@ By default `npm start` listens on `127.0.0.1:4173`. Set `HOST` and `PORT` to cho
 
 ## Battle view
 
-The [character comparison](docs/models.jpg) shows the original Hades models and the smoothed battle meshes from the same camera. Both use the original faces, equipment and proportions. The [card art](docs/art.md#card-art) depicts these characters in individual scenes.
+The 12 Human and 12 Monster units use the DW animated models with their painted materials, equipment and effects. Robot and Undead units keep their Hades rigs and team textures. The [card art](docs/art.md#card-art) shows each character in its own scene.
 
-[Watch the idle animations](docs/idle.mp4) for all 48 units and the deployed Sentry. The Archer shifts her weight and lifts a nocked arrow. The Sniper steadies her rifle, turrets scan the line and dragons turn their heads over several wingbeats. Identical units have different timing. Pause and double speed apply to these movements as well as attacks.
+All units can idle, move, attack and fall. Idle timing varies between copies. Pause and double speed apply to the entire battle. The [earlier model comparison](docs/models.jpg) and [idle reel](docs/idle.mp4) show the previous Hades lineup.
 
-Compare the [bottom row during preparation](docs/formation.jpg) with the blue squad below. The Knight holds the middle slot, with Fire Mage behind Valkyrie at the front.
+Compare the [bottom row during preparation](docs/formation.jpg) with the blue squad below. Sniper holds the middle slot, with Valkyrie behind Footman at the front.
 
 ![Blue and red squads facing each other on a mossy stone path between a castle and a waterfall](docs/battle.jpg)
 
@@ -74,7 +74,7 @@ Your blue squad enters from the left. Its units stay in the same left-to-right o
 
 The orthographic camera looks down at 29° in landscape and 36° on narrower screens. It frames the largest formation in the fight and moves slightly closer for each clash. Survivors advance when a unit falls. Pulls and summoned copies change the order immediately. Stat labels line up under each unit, with attack and health stacked on small screens. Pause freezes the action, including projectiles. Turn off animations in Settings to hold each unit in its ready stance with the same battle results.
 
-Units keep the scale and vertical offset of their Hades prefabs. One, two and three stars use the first three Hades size tiers (1×, 1.1× and 1.2×). Reaching the front leaves that scale unchanged. The camera and the spacing between neighbors accommodate large bodies, tails and wings. Flying units use the original flight altitude, and damage briefly applies each unit’s own hit animation scale.
+One, two and three stars use the first three Hades size tiers (1×, 1.1× and 1.2×). Reaching the front leaves that scale unchanged. The camera and spacing account for tails, weapons and wings. Griffin Rider and the three DW dragons fly and land through their own animation tracks. Their scene origins remain at ground level.
 
 The battlefield uses the mossy stone floor from Hades’ Arena 6. The same castle and waterfall frame the shop and the fight. Units cast shadows on the path, pennants ripple in the wind and leaves drift past the edges of the lineup. Browsers supporting floating-point color buffers also get depth-based contact shading and a soft glow on bright objects. See [artwork and rendering](docs/art.md) for the scene and texture sources.
 
@@ -131,6 +131,10 @@ A third of round-one fights between bots end in a draw, because three Tier I car
 
 Demo difficulty is set by `purchases` in [squads.ts](src/squads.ts), the number of purchases a demo player makes each round.
 
+## Updating the portraits and models
+
+The [DW importer](scripts/sync-dw.ts) copies all 48 WebP portraits and packs the 24 Human and Monster models. From this directory, run `npm run sync:dw` for a checkout at `../../dw` or `npm run sync:dw -- path/to/dw`. It reads `<Faction>/<Unit>/<Unit>.webp` and `<Faction>/<Unit>/<Unit>-animated.glb`. It preserves the four clips and reads the strike cue and distance per stride from the animation metadata. Run `npm test`, `npm run build` and `npm run test:visuals` after an update.
+
 ## Hades integration
 
 The checked-in [roster](src/roster.json) and assets are sufficient to build the game. To refresh the assets from Hades, run `npm run sync:units`, or `npm run sync:units -- path/to/hades` if the source is outside `../../hades`.
@@ -139,7 +143,7 @@ The [card importer](scripts/sync-units.ts) joins the card collection and unit sp
 
 The same command copies the two original music MP3s into [public/music](public/music) and records the source volumes and loop times in [music.json](src/music.json). The music player accounts for browsers that trim MP3 encoder delay during decoding.
 
-The [model importer](scripts/sync-models.ts) reads the Hades native battle assets. It [refines the meshes and bakes soft shading](scripts/sculpt.ts) before compressing the GLBs with gzip. It converts both teams’ KTX2 textures to 1024 × 1024 WebP files and records the prefabs’ scale, size tiers, flight altitude, hit scaling, facing, clip names and strike timing in [rigs.json](src/rigs.json). It also imports the Footman’s shield, Sentry’s deployed turret and the floor texture from Arena 6. Three.js gives each combatant its own skeleton and animation mixer. The vegetation, lighting and hit effects are built for Rumble Row.
+The [Hades importer](scripts/sync-models.ts) refreshes combat sizes and hit reactions in [rigs.json](src/rigs.json) while preserving the DW models and their cues. For Robot and Undead units it [refines the meshes](scripts/sculpt.ts), converts both team textures to WebP and records the prefab transforms and clips. It also imports Sentry’s deployed turret and the floor texture from Arena 6. Each combatant has an independent skeleton and animation mixer.
 
 The demo uses its own [stats and abilities](src/units.ts), [shop rules](src/game.ts) and [combat simulation](src/battle.ts). Older saved battles without an opponent snapshot keep their original seeded rival. The [renderer](src/scene/playback.ts) replays the simulation. The web build fetches models for the current matchup when battle begins.
 

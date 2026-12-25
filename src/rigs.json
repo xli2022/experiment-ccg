@@ -1,6 +1,7 @@
 {
   "Footman": {
-    "scale": 0.0254,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -19,16 +20,17 @@
     "altitude": 0,
     "lift": 0,
     "ranged": false,
-    "shieldScale": 0.01524,
-    "idle": "attack#pose0",
-    "move": "walk#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
-    "strike": 0.3157811636535881,
-    "special": null
+    "strike": 0.28947368784294236,
+    "special": null,
+    "stride": 2.1300000846385956
   },
   "Archer": {
-    "scale": 0.0171196,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -47,15 +49,17 @@
     "altitude": 0,
     "lift": 0,
     "ranged": true,
-    "idle": "run#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
     "strike": 0.3333333333333333,
-    "special": null
+    "special": null,
+    "stride": 2.760000041127205
   },
   "Boomerang": {
-    "scale": 0.008,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -74,15 +78,17 @@
     "altitude": 0,
     "lift": 0,
     "ranged": true,
-    "idle": "run#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
     "strike": 0.17777777777777778,
-    "special": null
+    "special": null,
+    "stride": 3.0000000447034836
   },
   "DarkMage": {
-    "scale": 0.007,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -101,15 +107,17 @@
     "altitude": 0,
     "lift": 0,
     "ranged": true,
-    "idle": "run#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
-    "strike": 0.6666666666666666,
-    "special": null
+    "strike": 0.5666666666666667,
+    "special": null,
+    "stride": 3.240000048279762
   },
   "IceMage": {
-    "scale": 0.007,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -128,15 +136,17 @@
     "altitude": 0,
     "lift": 0,
     "ranged": true,
-    "idle": "run#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
     "strike": 0.43333333333333335,
-    "special": null
+    "special": null,
+    "stride": 3.3200000494718553
   },
   "Valkyrie": {
-    "scale": 0.01,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -155,15 +165,17 @@
     "altitude": 0,
     "lift": 0,
     "ranged": false,
-    "idle": "run#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
-    "strike": 0.45,
-    "special": null
+    "strike": 0.4666666666666667,
+    "special": null,
+    "stride": 2.600000038743019
   },
   "Blunderbuss": {
-    "scale": 0.006,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -182,15 +194,17 @@
     "altitude": 0,
     "lift": 0,
     "ranged": true,
-    "idle": "run#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
-    "strike": 0.26666666666666666,
-    "special": null
+    "strike": 0.2888888888888889,
+    "special": null,
+    "stride": 2.544000037908554
   },
   "Cleric": {
-    "scale": 0.02159,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -209,18 +223,17 @@
     "altitude": 0,
     "lift": 0,
     "ranged": true,
-    "idle": "run#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
-    "strike": 0.45,
-    "special": {
-      "name": "skill",
-      "strike": 0.45
-    }
+    "strike": 0.36666666666666664,
+    "special": null,
+    "stride": 2.9680000442266463
   },
   "Knight": {
-    "scale": 0.0075,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -239,15 +252,17 @@
     "altitude": 0,
     "lift": 0,
     "ranged": false,
-    "idle": "run#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
-    "strike": 0.45,
-    "special": null
+    "strike": 0.36666666666666664,
+    "special": null,
+    "stride": 2.732400108575821
   },
   "GriffinRider": {
-    "scale": 0.0071,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -263,18 +278,20 @@
       0.75
     ],
     "radius": 0.64999,
-    "altitude": 1.5,
+    "altitude": 0,
     "lift": 0,
     "ranged": true,
-    "idle": "run#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
-    "strike": 0.28888888888888886,
-    "special": null
+    "strike": 0.4,
+    "special": null,
+    "stride": null
   },
   "FireMage": {
-    "scale": 0.0085,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -293,15 +310,17 @@
     "altitude": 0,
     "lift": 0,
     "ranged": true,
-    "idle": "attack#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
-    "strike": 0.45,
-    "special": null
+    "strike": 0.36666666666666664,
+    "special": null,
+    "stride": 2.5600000381469727
   },
   "Sniper": {
-    "scale": 0.01905,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -320,15 +339,13 @@
     "altitude": 0,
     "lift": 0,
     "ranged": true,
-    "idle": "run#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
-    "strike": 0.25,
-    "special": {
-      "name": "backflip",
-      "strike": 0.45
-    }
+    "strike": 0.23333333333333334,
+    "special": null,
+    "stride": 3.240000048279762
   },
   "Boomwalker": {
     "scale": 0.0127,
@@ -664,7 +681,8 @@
     "special": null
   },
   "Alligator": {
-    "scale": 0.01016,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -683,15 +701,17 @@
     "altitude": 0,
     "lift": 0,
     "ranged": false,
-    "idle": "attack#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
-    "strike": 0.45,
-    "special": null
+    "strike": 0.40816326729211644,
+    "special": null,
+    "stride": 0.5280000078678131
   },
   "Squirrel": {
-    "scale": 0.01778,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -710,15 +730,17 @@
     "altitude": 0,
     "lift": 0,
     "ranged": true,
-    "idle": "run#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
     "strike": 0.3333333333333333,
-    "special": null
+    "special": null,
+    "stride": 0.84
   },
   "ShadowWolf": {
-    "scale": 0.01524,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -737,15 +759,17 @@
     "altitude": 0,
     "lift": 0,
     "ranged": false,
-    "idle": "run#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
-    "strike": 0.45,
-    "special": null
+    "strike": 0.478260879480546,
+    "special": null,
+    "stride": 0.9440000140666961
   },
   "DragonPup": {
-    "scale": 0.01016,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -761,18 +785,20 @@
       0.8
     ],
     "radius": 0.44998,
-    "altitude": 1.5,
+    "altitude": 0,
     "lift": 0,
     "ranged": true,
-    "idle": "run#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
-    "strike": 0.4666666666666667,
-    "special": null
+    "strike": 0.4,
+    "special": null,
+    "stride": null
   },
   "Infector": {
-    "scale": 0.0254,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -791,15 +817,17 @@
     "altitude": 0,
     "lift": 0,
     "ranged": true,
-    "idle": "attack#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
-    "strike": 0.4814814814814815,
-    "special": null
+    "strike": 0.48148149423638525,
+    "special": null,
+    "stride": 0.48000002503395084
   },
   "Mushroom": {
-    "scale": 0.0254,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -818,15 +846,17 @@
     "altitude": 0,
     "lift": 0,
     "ranged": false,
-    "idle": "attack#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
     "strike": 0.23333333333333334,
-    "special": null
+    "special": null,
+    "stride": 2.346666717529297
   },
   "Toad": {
-    "scale": 0.02032,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -845,18 +875,17 @@
     "altitude": 0,
     "lift": 0,
     "ranged": false,
-    "idle": "attack#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
-    "strike": 0.45,
-    "special": {
-      "name": "attack02",
-      "strike": 0.45
-    }
+    "strike": 0.28846153581636197,
+    "special": null,
+    "stride": 1.280000066757202
   },
   "Spider": {
-    "scale": 0.0254,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -875,15 +904,17 @@
     "altitude": 0,
     "lift": 0,
     "ranged": true,
-    "idle": "attack#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
     "strike": 0.5,
-    "special": null
+    "special": null,
+    "stride": 0.7040000367164612
   },
   "SlimeGiant": {
-    "scale": 0.02032,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -902,15 +933,17 @@
     "altitude": 0,
     "lift": 0,
     "ranged": false,
-    "idle": "attack#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
-    "strike": 0.35715561270045354,
-    "special": null
+    "strike": 0.3571428556223305,
+    "special": null,
+    "stride": 0.4320000171661377
   },
   "Treant": {
-    "scale": 0.01,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -929,15 +962,17 @@
     "altitude": 0,
     "lift": 0,
     "ranged": true,
-    "idle": "attack#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
-    "strike": 0.5199896002079958,
-    "special": null
+    "strike": 0.5200000123977664,
+    "special": null,
+    "stride": 1.3224999725818634
   },
   "FireDragon": {
-    "scale": 0.0254,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -953,21 +988,20 @@
       0.8
     ],
     "radius": 0.84998,
-    "altitude": 1.5,
+    "altitude": 0,
     "lift": 0,
     "ranged": true,
-    "idle": "attack#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
-    "strike": 0.45,
-    "special": {
-      "name": "attack2",
-      "strike": 0.45
-    }
+    "strike": 0.18333333333333332,
+    "special": null,
+    "stride": null
   },
   "IceDragon": {
-    "scale": 0.02564638,
+    "source": "dw",
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -983,15 +1017,16 @@
       0.75
     ],
     "radius": 0.84998,
-    "altitude": 1.5,
-    "lift": 0.5,
+    "altitude": 0,
+    "lift": 0,
     "ranged": true,
-    "idle": "run#pose0",
-    "move": "run#loop",
+    "idle": "idle",
+    "move": "move",
     "attack": "attack",
     "die": "die",
-    "strike": 0.35713265335276134,
-    "special": null
+    "strike": 0.3571428693070708,
+    "special": null,
+    "stride": null
   },
   "Zombie": {
     "scale": 0.008,

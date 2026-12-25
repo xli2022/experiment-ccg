@@ -24,7 +24,7 @@ Each faction has six portraits facing left and six facing right. For nearly head
 
 Open a portrait in the guide to see the [complete picture](gallery.jpg) without the card crop, frame or badges. Use the arrows or swipe to browse. Escape closes the picture and returns focus to the card.
 
-The Hades import preserves these files. When adding a unit, place its illustration in `public/units/<UnitId>.webp` and check it at both shop and gallery sizes. Start with the full painting centered. If needed, set the width and horizontal and vertical offsets in `framing` as percentages of the picture area. Check the face and signature equipment with three stars and the freeze badge visible.
+The [DW importer](../scripts/sync-dw.ts) copies the 48 paintings from the unit folders. The Hades import preserves these files. When adding a unit, place its illustration in `public/units/<UnitId>.webp` and check it at both shop and gallery sizes. Start with the full painting centered. If needed, set the width and horizontal and vertical offsets in `framing` as percentages of the picture area. Check the face and signature equipment with three stars and the freeze badge visible.
 
 ### Robot portraits
 
@@ -42,9 +42,13 @@ The [renderer](../src/scene/finish.ts) adds depth-based contact shading and a so
 
 ## Character models
 
+The [Human and Monster lineup](battle.jpg) uses DW's complete animated scenes. The importer keeps the skeleton, weights, tangents, vertex colours and animation samples. It packs the embedded images as WebP, with a maximum side of 1024 pixels for colour and normal maps and 512 for metallic roughness. The [battle material](../src/scene/surface.ts) adds a blue or red edge light to match the team's base ring. Unlit effects retain their own colours.
+
+### Hades models for Robot and Undead units
+
 ![Six characters before and after the model update, shown at matching camera distances](models.jpg)
 
-The two rows use the same camera, lighting and team skins. The top row shows the source Hades geometry. The bottom row shows the smoothed geometry with soft shading baked into the vertex colours.
+This earlier comparison uses the same camera, lighting and team skins in both rows. The top row shows the source Hades geometry. The bottom row shows the smoothed geometry with soft shading baked into the vertex colours.
 
 The [importer](../scripts/sync-models.ts) starts from the Hades files each time. It keeps both team skins at 1024 × 1024 and reduces small compression marks in areas of similar colour. Eyes, expressions and markings come from those skins. The skeleton, character proportions, equipment and animations come from the original models.
 
@@ -54,20 +58,16 @@ The [mesh processing step](../scripts/sculpt.ts) removes collapsed faces, merges
 
 ## Unit motion
 
-![Idle poses from all four factions before and after aligning their stances](facing.jpg)
+Both squads face inward, turned about 22° toward the camera. The [battle view](../src/scene/view.ts) keeps that angle when a reserve takes the lead.
 
-Both squads face inward, turned about 22° toward the camera. The [battle view](../src/scene/view.ts) keeps that angle when a reserve takes the lead. Some Hades wind-ups start with the character turned sideways. The idle poses adjust the feet, shoulders and head separately so a unit can hold a bow or shield at an angle while looking toward the opposing squad. The comparison shows the same moment in each idle loop from the battle camera.
+DW units use the baked `idle`, `attack`, `move` and `die` clips. The [actor](../src/scene/actor.ts) advances a ground unit's stride by distance travelled and aligns its hit or launch with the corresponding event in the battle. Toad's pull and Fire Dragon's double breath use their primary attack. The game supplies the targets and projectile paths. Griffin Rider and the three dragons have height baked into their poses, including their landings.
 
-[See the earlier pose study for Footman, Archer, Fix-o-matic, Alligator and Reaper](stances.jpg).
+Several Hades idle poses use the first frame of a run. For the remaining Hades rigs, the [stance settings](../src/scene/idle.ts) select planted poses and the [idle tracks](../src/scene/idleTracks.ts) add gestures, scanning, hovering and [foot planting](../src/scene/footwork.ts). The [rig](../src/scene/rig.ts) samples both kinds of animation on the battle clock and staggers the timing of identical units. Turning off animations holds the ready pose.
 
-The [idle reel](idle.mp4) shows all four factions, including both forms of Sentry. Several Hades idle poses use the first frame of a run. The [stance settings](../src/scene/idle.ts) select planted poses from the opening of the corresponding attack clips. The attack animations and their release timing stay intact.
-
-The [idle tracks](../src/scene/idleTracks.ts) alternate larger gestures with quieter ones. Robots pause on a target as they scan. Beasts turn their heads before their tails follow. The Archer lifts her gaze above the bow, the Footman presents the painted side of the shield, and the Reaper raises the blade clear of the floor. Paired grips share a pivot, and separate props follow the hand rotations. On 19 rigs, [two-bone inverse kinematics](../src/scene/footwork.ts) bends each knee as the unit shifts its weight while keeping both feet planted. Rumble Row prepares these keyframes when it loads the unit.
-
-Flying units keep the rhythm of their wing or rotor cycle. During hover, a five-frame filter smooths sharp turns in the joint rotations, including across the loop boundary. A slow bank or glance spans several cycles, and the two largest dragons use a shorter downstroke to clear the ground. The [rig](../src/scene/rig.ts) samples the tracks on the battle clock and blends into movement, attacks and death. Each combatant’s number sets its starting phase and pace. Turning off animations holds the ready pose.
+The [stance study](stances.jpg), [lineup angles](facing.jpg) and [idle reel](idle.mp4) show earlier versions.
 
 ## Preview
 
-The [earlier playthrough](playthrough.mp4) predates the model update. It follows the first two rounds against demo squads in Chrome at 1600 × 900. The player starts with an [empty squad](preview.jpg), recruits three units, then upgrades Valkyrie and recruits Ice Dragon and Knight in the second shop. Swapping Knight and Dragon Pup puts Knight in the middle. Compare the [prepared squad](formation.jpg) with the [battle lineup](battle.jpg). The browser frames and game soundtrack were assembled at 30 frames per second in Blender.
+The [earlier playthrough](playthrough.mp4) predates the model update. It follows the first two rounds against demo squads in Chrome at 1600 × 900. The player starts with an [empty squad](preview.jpg), recruits three units, then upgrades Valkyrie and recruits Ice Dragon and Knight in the second shop. Swapping Knight and Dragon Pup puts Knight in the middle. The browser frames and game soundtrack were assembled at 30 frames per second in Blender. For the current DW models, compare the [round 11 shop](formation.jpg) with the [battle lineup](battle.jpg).
 
 The [card importer](../scripts/sync-units.ts) and [model importer](../scripts/sync-models.ts) bring in regular Hades units, skins, animations, audio, Mont and the arena floor. The earlier [Blender study](../scripts/forge.py) can still render the metal and slate pieces for comparison in `.work/classic/public/art`.

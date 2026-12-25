@@ -78,9 +78,10 @@ async function play(fallback: boolean) {
       const transform = getComputedStyle(image).transform
       return transform !== 'none' && new DOMMatrixReadOnly(transform).a < 0
     }))
-    // The lens and distinctive equipment on each Robot, in percentages
+    // Faces, lenses and distinctive equipment, in percentages
     // of the original painting (left, top, right, bottom).
     const landmarks: Record<string, [number, number, number, number]> = {
+      Sniper: [11, 17, 79, 72], // Barrel, scope, eye and trigger hand
       Boomwalker: [12, 15, 83, 80], // Tank, lens and both leg joints
       Burstbot: [13, 10, 76, 72],
       Slicebot: [34, 35, 74, 89],

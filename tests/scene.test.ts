@@ -1,27 +1,32 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { gunzipSync } from 'node:zlib'
-import { AnimationMixer, Bone, CanvasTexture, Mesh, Scene, SkinnedMesh, Texture, Vector3 } from 'three'
+import { gunzipSync } from 'three/addons/libs/fflate.module.js'
+import { AnimationMixer, Bone, Box3, CanvasTexture, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  Scene, SkinnedMesh, Texture, Vector3 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { fight } from '../src/battle.ts'
-import { ids, makeUnit } from '../src/units.ts'
+import { ids, makeUnit, roster } from '../src/units.ts'
 import { formation, lens } from '../src/scene/view.ts'
 import { Actor } from '../src/scene/actor.ts'
-import { Models, Rig, sockets, type RigId } from '../src/scene/rig.ts'
+import { authored, Models, Rig, sockets, type RigId } from '../src/scene/rig.ts'
 import profiles from '../src/rigs.json' with { type: 'json' }
 
 function loadModel(id: string) {
   const bytes = gunzipSync(readFileSync(`public/models/${id}.glb.gz`))
-  return new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '')
+  // Chrome decodes the embedded images in the browser test. Node only needs
+  // texture objects for the Three.js skeleton and material tests.
+  return new GLTFLoader().register(() => ({
+    name: 'EXT_texture_webp', loadTexture: async () => new Texture(),
+  })).parseAsync(Uint8Array.from(bytes).buffer, '')
 }
 
-test('every recruit and the deployed Sentry have animated Hades skeletons and both team skins', async () => {
+test('every recruit and the deployed Sentry use the correct rig, materials and attack timing', async () => {
   assert.deepEqual(new Set(Object.keys(profiles)), new Set([...ids, 'SentryFixed']))
-  const shield = await loadModel('Shield')
+  assert.deepEqual(ids.filter(authored), ids.filter(id => ['Human', 'Monster'].includes(roster[id].family)))
   for (const id of Object.keys(profiles) as RigId[]) {
     const model = await loadModel(id)
-    const rig = new Rig(id, model, new Texture(), id === 'Footman' ? shield : null)
+    const rig = new Rig(id, model, new Texture())
     assert.ok(rig.focus > 0 && Number.isFinite(rig.focus), id)
     assert.equal(rig.scene.position.y, profiles[id].lift)
     assert.deepEqual(rig.scene.scale.toArray(), Array(3).fill(profiles[id].scale))
@@ -54,6 +59,38 @@ test('every recruit and the deployed Sentry have animated Hades skeletons and bo
       assert.ok(b.every(Number.isFinite), id + ' ' + clip)
       assert.ok(a.some((n, i) => Math.abs(n - b[i]) > .00001), id + ' ' + clip)
     }
+    if (authored(id)) {
+      assert.deepEqual(model.animations.map(a => a.name), ['idle', 'attack', 'move', 'die'])
+      const attack = model.parser.json.animations[1].extras
+      assert.ok(Math.abs(rig.spec.strike * model.animations[1].duration - (attack.release ?? attack.impact)) < 1e-6)
+      if (rig.spec.ranged) assert.ok(rig.muzzle, id)
+      const other = new Rig(id, model, null, 1)
+      const clearance = (clip: string, phase: number) => {
+        rig.pose(clip, phase)
+        rig.scene.updateMatrixWorld(true)
+        return new Box3().setFromObject(rig.scene, true).min.y
+      }
+      const airborne = ['GriffinRider', 'DragonPup', 'IceDragon', 'FireDragon'].includes(id)
+      assert.equal(rig.spec.altitude, 0, id)
+      assert.equal(rig.spec.scale, 1, id)
+      const height = clearance('idle', 0)
+      assert.ok(airborne ? height > 1 && height < 2 : Math.abs(height) < .005, id)
+      assert.ok(Math.abs(clearance('die', 1)) < .005, id)
+      const body = (r: Rig) => {
+        const meshes: Mesh[] = []
+        r.scene.traverse(n => { if (n instanceof Mesh && n.material.map) meshes.push(n) })
+        assert.ok(meshes.length, id)
+        const material = meshes[0].material
+        assert.ok(material instanceof MeshStandardMaterial)
+        return material
+      }
+      const blue = body(rig), red = body(other)
+      assert.ok(blue.normalMap && blue.roughnessMap && blue.metalnessMap, id)
+      assert.equal(blue.map, red.map)
+      rig.flash(0xff0000, .45)
+      assert.ok(blue.emissive.r > 0 && red.emissive.r === 0, id)
+      continue
+    }
     for (const team of ['blue', 'red']) {
       const skin = readFileSync(`public/models/${id}-${team}.webp`)
       assert.equal(skin.toString('ascii', 8, 12), 'WEBP')
@@ -64,7 +101,7 @@ test('every recruit and the deployed Sentry have animated Hades skeletons and bo
 test('battle rigs preserve the authored bone proportions, including heads, jaws and mounts', async () => {
   for (const id of Object.keys(profiles) as RigId[]) {
     const model = await loadModel(id)
-    const rig = new Rig(id, model, new Texture(), null)
+    const rig = new Rig(id, model, new Texture())
     const original = new AnimationMixer(model.scene)
     original.clipAction(model.animations.find(clip => clip.name === profiles[id].idle)!).play()
     original.update(0)
@@ -77,20 +114,29 @@ test('battle rigs preserve the authored bone proportions, including heads, jaws 
 })
 
 test('the refined meshes have complete surfaces and valid joint weights on every part', async () => {
-  for (const id of [...Object.keys(profiles), 'Shield']) {
+  for (const id of Object.keys(profiles) as RigId[]) {
     const { scene } = await loadModel(id)
     scene.traverse(node => {
       if (!(node instanceof Mesh)) return
       const { geometry } = node
       const { position, uv, normal, color, skinIndex, skinWeight } = geometry.attributes
       const label = id + ' ' + node.name
-      for (const attr of [normal, uv, color]) assert.equal(attr.count, position.count, label)
-      assert.ok(color.normalized && color.itemSize === 3, label)
-      assert.ok(geometry.index!.count > 0 && geometry.index!.count % 12 === 0, label)
+      if (!normal) assert.ok(node.material instanceof MeshBasicMaterial && color, label)
+      else assert.equal(normal.count, position.count, label)
+      if (authored(id)) {
+        // DW bodies carry UVs and painted maps. Props use vertex colours.
+        assert.equal((uv ?? color).count, position.count, label)
+        if (node.material.normalMap) assert.equal(geometry.attributes.tangent.count, position.count, label)
+      } else {
+        assert.equal(uv.count, position.count, label)
+        assert.ok(color.count === position.count && color.normalized && color.itemSize === 3, label)
+        assert.equal(geometry.index!.count % 12, 0, label)
+      }
+      assert.ok(geometry.index!.count > 0 && geometry.index!.count % 3 === 0, label)
       for (const index of geometry.index!.array) assert.ok(index < position.count, label)
-      assert.ok(position.array.every(Number.isFinite) && uv.array.every(Number.isFinite), label)
+      assert.ok(position.array.every(Number.isFinite) && (uv ?? color).array.every(Number.isFinite), label)
       const direction = new Vector3()
-      for (let i = 0; i < position.count; i++)
+      for (let i = 0; normal && i < position.count; i++)
         assert.ok(Math.abs(direction.fromBufferAttribute(normal, i).length() - 1) < .001, label)
       if (!(node instanceof SkinnedMesh)) return
       assert.equal(skinIndex.count, position.count, label)
@@ -127,10 +173,9 @@ test('the Banshee mesh keeps the head and hair but drops the floating mask', asy
 })
 
 test('every idle moves the skinned mesh, loops smoothly and leaves the rest pose intact', async () => {
-  const shield = await loadModel('Shield')
   for (const id of Object.keys(profiles) as RigId[]) {
     const model = await loadModel(id)
-    const rig = new Rig(id, model, new Texture(), id === 'Footman' ? shield : null)
+    const rig = new Rig(id, model, new Texture())
     const meshes: SkinnedMesh[] = []
     rig.scene.traverse(node => { if (node instanceof SkinnedMesh) meshes.push(node) })
     const sample = () => {
@@ -165,7 +210,7 @@ test('every idle moves the skinned mesh, loops smoothly and leaves the rest pose
 
 test('idle glances stay centered on the lane through both halves of the loop', async () => {
   for (const id of Object.keys(profiles) as RigId[]) {
-    const rig = new Rig(id, await loadModel(id), new Texture(), null)
+    const rig = new Rig(id, await loadModel(id), new Texture())
     const head = rig.scene.getObjectByName('Bip001_Head') ?? rig.scene.getObjectByName('Bip01_Head')
     if (!head) continue
     // On Hades biped skeletons local +Z runs across the head toward -X.
@@ -190,11 +235,12 @@ test('ready stances keep both feet planted between keyframes while the knees fle
     'IceMage','DarkMage','FireMage','Zombie','BoneArcher','Cleric','Arclight','DarkGolem',
     'IceGolem','Slicebot','Fixomatic','Mushroom','Succubus'] as const
   for (const id of fighters) {
-    const rig = new Rig(id, await loadModel(id), new Texture(), null)
+    const rig = new Rig(id, await loadModel(id), new Texture())
     const joint = (name: string) => rig.scene.getObjectByName(name)!.getWorldPosition(new Vector3())
-    const points = id === 'Footman' ? ['L_Ankle','R_Ankle']
+    const points = authored(id) ? ['FootL', 'FootR', 'ToeL', 'ToeR', 'ToesL', 'ToesR'].filter(n => rig.scene.getObjectByName(n))
       : ['Bip001_L_Foot','Bip001_L_Toe0','Bip001_R_Foot','Bip001_R_Toe0']
-    const knee = id === 'Footman' ? 'L_Knee' : 'Bip001_L_Calf'
+    assert.ok(points.length >= 2, id)
+    const knee = authored(id) ? 'ShinL' : 'Bip001_L_Calf'
     rig.idle(0, 0)
     const feet = points.map(joint)
     const start = joint(knee)
@@ -204,7 +250,8 @@ test('ready stances keep both feet planted between keyframes while the knees fle
       for (const [j, name] of points.entries()) {
         const position = joint(name)
         // The taller ankles of Slicebot and Succubus sit above the sole.
-        const height = name.endsWith('Toe0') ? .05 : id === 'Slicebot' || id === 'Succubus' ? .2 : .16
+        const height = authored(id) ? (name.startsWith('Toe') ? .06 : .18)
+          : name.endsWith('Toe0') ? .05 : id === 'Slicebot' || id === 'Succubus' ? .2 : .16
         assert.ok(position.y < height, id + ' raised ' + name)
         assert.ok(position.distanceTo(feet[j]) < .001, id + ' slides ' + name)
       }
@@ -215,11 +262,12 @@ test('ready stances keep both feet planted between keyframes while the knees fle
 })
 
 test('the painted side of the Footman shield faces out through both guard poses', async () => {
-  const rig = new Rig('Footman', await loadModel('Footman'), new Texture(), await loadModel('Shield'))
-  const shield = rig.scene.getObjectByName('Shield')!.children[0]
+  const rig = new Rig('Footman', await loadModel('Footman'), null)
+  const shield = rig.scene.getObjectByName('Shield')!
+  assert.ok(shield instanceof Mesh && shield.geometry.attributes.color)
   for (let i = 0; i < 48; i++) {
     rig.pose('idle', i / 48)
-    const face = shield.localToWorld(new Vector3(1, 0, 0))
+    const face = shield.localToWorld(new Vector3(0, 0, 1))
     const outward = face.sub(shield.getWorldPosition(new Vector3())).normalize()
     assert.ok(outward.z < -.5, 'Shield is facing the wielder')
   }
@@ -227,16 +275,17 @@ test('the painted side of the Footman shield faces out through both guard poses'
 
 test('weapons stay in their grips through a complete idle and return after an attack', async () => {
   const grips: [RigId, string, string][] = [
-    ['Archer', 'Bip001_L_Hand', 'Bip001_Prop1'], ['Archer', 'Bip001_R_Hand', 'Bip001_Prop1'],
-    ['Sniper', 'Bip001_L_Hand', 'Bip001_Prop1'], ['Sniper', 'Bip001_R_Hand', 'Bip001_Prop1'],
-    ['Footman', 'L_Wrist', 'Shield'], ['Cleric', 'Bip001_R_Hand', 'Bip001_Prop1'],
-    ['Blunderbuss', 'Bip001_R_Hand', 'Bip001_Prop1'], ['Knight', 'Bip01_R_Hand', 'Bip01_Prop1'],
-    ['Valkyrie', 'Bip001_R_Hand', 'Bip001_Prop1'], ['Valkyrie', 'Bip001_L_Hand', 'Bip001_Prop2'],
+    ['Archer', 'HandL', 'Bow'], ['Archer', 'HandR', 'Arrow'],
+    ['Sniper', 'HandL', 'Rifle'], ['Sniper', 'HandR', 'Rifle'],
+    ['Footman', 'HandL', 'Shield'], ['Footman', 'HandR', 'Sword'], ['Cleric', 'HandR', 'Book'],
+    ['Blunderbuss', 'HandR', 'Blunderbuss_1'], ['Knight', 'RiderHandR', 'Lance'],
+    ['Valkyrie', 'HandR', 'HammerR'], ['Valkyrie', 'HandL', 'HammerL'],
+    ['Boomerang', 'HandR', 'Boomerang_1'],
     ['Reaper', 'Bip001_L_Hand', 'Bone040'], ['Reaper', 'Bip001_R_Hand', 'Bone040'],
     ['BoneArcher', 'Bip001_L_Hand', 'Point003'],
   ]
   for (const [id, wrist, weapon] of grips) {
-    const rig = new Rig(id, await loadModel(id), new Texture(), null)
+    const rig = new Rig(id, await loadModel(id), new Texture())
     const hand = rig.scene.getObjectByName(wrist)!, prop = rig.scene.getObjectByName(weapon)!
     rig.pose('idle', 0)
     const local = () => hand.worldToLocal(prop.getWorldPosition(new Vector3()))
@@ -267,7 +316,7 @@ test('both teams face inward at a common angle in every idle slot', async () => 
   const marker = { style: {}, classList: { toggle() {} }, lastElementChild: { style: {} } } as unknown as HTMLElement
   const models = new Models()
   const model = await loadModel('FireMage')
-  models.create = async id => new Rig(id, model, new Texture(), null)
+  models.create = async id => new Rig(id, model, new Texture())
   const size = (await models.create('FireMage', 0)).space(1)
   const view = lens(1280, 720, [frame], new Map(frame.lines.flat().map(u => [u.key, size])))
   let angle: number | undefined
@@ -290,16 +339,16 @@ test('waiting units follow battle time, stagger their motion and respect reduced
   const maps = { light: new CanvasTexture(), base: new CanvasTexture(), shadow: new CanvasTexture() }
   const marker = { style: {}, classList: { toggle() {} }, lastElementChild: { style: {} } } as unknown as HTMLElement
   const actor = new Actor(new Scene(), maps, unit, 0, marker)
-  const rig = new Rig('Footman', await loadModel('Footman'), new Texture(), await loadModel('Shield'))
+  const rig = new Rig('Footman', await loadModel('Footman'), null)
   const models = new Models()
   models.create = async () => rig
   const space = await actor.load(models, 1)
   const view = lens(1280, 720, [frame], new Map(frame.lines.flat().map(u => [u.key, space])))
   const { slots, previous: prior } = formation(frames)[0]
-  const head = rig.scene.getObjectByName('Head')!
+  const plume = rig.scene.getObjectByName('Plume')!
   const draw = (time: number, motion = true) => {
     actor.draw({ view, frame, slots, prior, time, shift: 1, action: .5, sinceHit: -1, motion })
-    return head.getWorldPosition(new Vector3())
+    return plume.getWorldPosition(new Vector3())
   }
   const rest = draw(0, false)
   draw(.1)
@@ -308,13 +357,13 @@ test('waiting units follow battle time, stagger their motion and respect reduced
   assert.ok(draw(1).distanceTo(first) > .01)
   const current = draw(1)
   rig.idle(1, unit.key + 1)
-  assert.ok(head.getWorldPosition(new Vector3()).distanceTo(current) > .01)
+  assert.ok(plume.getWorldPosition(new Vector3()).distanceTo(current) > .01)
   assert.ok(draw(2, false).distanceTo(rest) < .0001)
 })
 
 test('ranged attack sockets resolve close to the animated units at release', async () => {
   for (const id of Object.keys(sockets) as RigId[]) {
-    const rig = new Rig(id, await loadModel(id), new Texture(), null)
+    const rig = new Rig(id, await loadModel(id), new Texture())
     rig.pose(rig.spec.attack, rig.spec.strike)
     assert.ok(rig.muzzle, id)
     const origin = rig.muzzle.getWorldPosition(new Vector3()).add(new Vector3(0, rig.spec.altitude, 0))
@@ -322,7 +371,7 @@ test('ranged attack sockets resolve close to the animated units at release', asy
   }
 })
 
-test('a three-star dragon keeps its Hades scale and flight height when it moves to the front', async () => {
+test('a three-star dragon scales once and carries its own flight height when it moves to the front', async () => {
   const { frames } = fight([makeUnit('Footman'), makeUnit('FireDragon',3)], [makeUnit('Knight',3)])
   const unit = frames[0].lines[0][1]
   const beats = formation(frames)
@@ -332,7 +381,7 @@ test('a three-star dragon keeps its Hades scale and flight height when it moves 
   const marker = { style: {}, classList: { toggle() {} }, lastElementChild: { style: {} } } as unknown as HTMLElement
   const actor = new Actor(new Scene(), maps, unit, 0, marker)
   const models = new Models()
-  const rig = new Rig('FireDragon', await loadModel('FireDragon'), new Texture(), null)
+  const rig = new Rig('FireDragon', await loadModel('FireDragon'), new Texture())
   models.create = async () => rig
   const size = await actor.load(models, unit.level)
   const sizes = new Map(frames[0].lines.flat().map(u => [u.key, u === unit ? size : {front:.7, back:.7, top:1.5}]))
@@ -342,10 +391,13 @@ test('a three-star dragon keeps its Hades scale and flight height when it moves 
       view, frame: frames[i], previous: frames[i-1], slots: beats[i].slots, prior: beats[i].previous,
       time: 0, shift: 1, action: 0, sinceHit: -1, motion: false,
     })
-    assert.equal(actor.root.position.y, 1.5)
+    assert.equal(actor.root.position.y, 0)
+    actor.root.updateMatrixWorld(true)
+    const clearance = new Box3().setFromObject(rig.scene, true).min.y
+    assert.ok(Math.abs(clearance - 1.57 * 1.2) < .03, 'The baked hover should not get a second lift')
     assert.equal(actor.root.position.z, 0)
     const worldScale = rig.scene.getWorldScale(new Vector3())
-    for (const axis of worldScale.toArray()) assert.ok(Math.abs(axis - .0254 * 1.2) < 1e-6)
+    for (const axis of worldScale.toArray()) assert.ok(Math.abs(axis - 1.2) < 1e-6)
   }
 })
 

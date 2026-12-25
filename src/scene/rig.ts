@@ -3,7 +3,7 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { asset } from '../assets.ts'
 import profiles from '../rigs.json' with { type: 'json' }
-import { unitSurface } from './surface.ts'
+import { teamEdge, unitSurface } from './surface.ts'
 import { idleClip, readyPhase } from './idle.ts'
 import type { Space } from './view.ts'
 import type { UnitId } from '../units.ts'
@@ -11,19 +11,21 @@ import type { UnitId } from '../units.ts'
 export type RigId = keyof typeof profiles
 type Side = 0 | 1
 
-// Attachment points in the Hades skeletons, sampled at release. Unmarked
-// weapons and area effects originate near the middle of the unit.
+// Use the original node name from glTF. Three sanitizes dots and may append
+// a suffix when a weapon (e.g. Boomerang) has the same name as the scene.
 export const sockets: Partial<Record<RigId, string>> = {
-  IceDragon: 'Mouth', FireDragon: 'Mouth', SkeletalDragon: 'Mouth',
-  SentryFixed: 'Muzzle', Piercebot: 'Muzzle', Blunderbuss: 'Muzzle', Sniper: 'CrossbowOffset',
-  DarkMage: 'RHand', IceMage: 'RHand', FireMage: 'LHand', Spider: 'RHand',
-  Archer: 'Bip001_L_Hand', BoneArcher: 'Bip001_R_Hand', Cleric: 'Bip001_R_Hand',
-  Fixomatic: 'Bip001_R_Hand', DragonPup: 'Bip001_Head', Infector: 'Bip001_Head',
-  Banshee: 'Bip001_Head', Sphinx: 'Bip001_Head', Boomerang: 'Bip001_R_Hand',
+  IceDragon: 'Mouth', FireDragon: 'Mouth', DragonPup: 'Mouth', SkeletalDragon: 'Mouth',
+  SentryFixed: 'Muzzle', Piercebot: 'Muzzle', Blunderbuss: 'Muzzle', Sniper: 'Muzzle',
+  DarkMage: 'Hand.L', IceMage: 'Hand.R', FireMage: 'Hand.L', Spider: 'RHand',
+  Archer: 'Bow', BoneArcher: 'Bip001_R_Hand', Cleric: 'Book', GriffinRider: 'Spear',
+  Fixomatic: 'Bip001_R_Hand', Infector: 'Tail', Squirrel: 'SquirrelNut', Treant: 'TreantLog',
+  Banshee: 'Bip001_Head', Sphinx: 'Bip001_Head', Boomerang: 'Boomerang',
   Arclight: 'Bip001_Head', Beamdrone: 'Point',
 }
 
-async function readRig(id: RigId | 'Shield') {
+export const authored = (id: RigId) => 'source' in profiles[id] && profiles[id].source === 'dw'
+
+async function readRig(id: RigId) {
   const response = await fetch(asset(`models/${id}.glb.gz`))
   if (!response.ok) throw new Error(`Could not load ${id}`)
   let bytes = await response.arrayBuffer()
@@ -41,27 +43,26 @@ export class Models {
   private files = new Map<string, Promise<GLTF>>()
   private skins = new Map<string, Promise<T.Texture>>()
 
-  private file(id: RigId | 'Shield') {
+  private file(id: RigId) {
     if (!this.files.has(id)) this.files.set(id, readRig(id))
     return this.files.get(id)!
   }
 
   async create(id: RigId, team: Side) {
+    if (authored(id)) return new Rig(id, await this.file(id), null, team)
     const image = `models/${id}-${team === 0 ? 'blue' : 'red'}.webp`
     if (!this.skins.has(image)) this.skins.set(image, new T.TextureLoader().loadAsync(asset(image)))
-    const [glb, skin, shield] = await Promise.all([
-      this.file(id), this.skins.get(image)!, id === 'Footman' ? this.file('Shield') : null,
-    ])
+    const [glb, skin] = await Promise.all([this.file(id), this.skins.get(image)!])
     skin.colorSpace = T.SRGBColorSpace
     skin.anisotropy = 4
     skin.wrapS = skin.wrapT = T.RepeatWrapping
-    return new Rig(id, glb, skin, shield)
+    return new Rig(id, glb, skin, team)
   }
 }
 
 export class Rig {
   scene: T.Object3D
-  material: T.MeshPhongMaterial
+  private readonly surfaces = new Set<T.MeshPhongMaterial | T.MeshStandardMaterial>()
   mixer: T.AnimationMixer
   private actions = new Map<string, T.AnimationAction>()
   private current?: T.AnimationAction
@@ -75,29 +76,30 @@ export class Rig {
   private readonly bounds: T.Box3
   readonly id: RigId
 
-  constructor(id: RigId, glb: GLTF, skin: T.Texture, shield: GLTF | null) {
+  constructor(id: RigId, glb: GLTF, skin: T.Texture | null, team: Side = 0) {
     this.id = id
     const spec = this.spec = profiles[id]
     const model = this.scene = clone(glb.scene)
     const socket = sockets[id]
-    if (socket) this.muzzle = model.getObjectByName(socket)
+    let muzzle: T.Object3D | undefined
     model.scale.setScalar(spec.scale)
     model.rotation.y = spec.turn ? Math.PI : 0
     model.position.y = spec.lift
-    if (shield) {
-      const prop = shield.scene.clone()
-      prop.scale.setScalar(profiles.Footman.shieldScale / spec.scale)
-      // The shield socket already supplies the turn. Local +X is the
-      // painted face and the back of the shield rests against the grip.
-      model.getObjectByName('Shield')?.add(prop)
-    }
-    this.material = unitSurface(id, skin)
+    const paint = authored(id) ? null : unitSurface(id, skin!)
     model.traverse(node => {
+      if (socket && node.userData.name === socket) muzzle = node
       if (!(node instanceof T.Mesh)) return
-      node.material = this.material
-      node.castShadow = node.receiveShadow = true
+      // Cloned skeletons share textures, but a hit on one actor must never
+      // flash a second copy. Keep vertex paint and unlit spell materials.
+      if (paint) node.material = paint
+      else if (node.material instanceof T.MeshStandardMaterial) {
+        node.material = teamEdge(node.material, team)
+      }
+      if (node.material.emissive) this.surfaces.add(node.material)
+      node.castShadow = node.receiveShadow = !(node.material instanceof T.MeshBasicMaterial)
       node.frustumCulled = false
     })
+    this.muzzle = muzzle
     this.mixer = new T.AnimationMixer(model)
     const bind = (clip: T.AnimationClip) => {
       const action = this.mixer.clipAction(clip)
@@ -107,16 +109,19 @@ export class Rig {
     }
     glb.animations.forEach(bind)
     const flying = spec.altitude > 0
-    const phase = readyPhase[id]
-    const base = this.actions.get(flying ? spec.move : phase === undefined ? spec.idle : spec.attack)!.getClip()
-    this.pose(base.name, phase ?? 0)
-    model.updateMatrixWorld(true)
-    const idle = idleClip(id, model, base, flying, phase ?? 0)
-    bind(idle)
-    this.idlePeriod = idle.duration * (flying ? 1.2 : 1)
+    if (authored(id)) {
+      this.idlePeriod = this.actions.get('idle')!.getClip().duration
+    } else {
+      const phase = readyPhase[id]
+      const base = this.actions.get(flying ? spec.move : phase === undefined ? spec.idle : spec.attack)!.getClip()
+      this.pose(base.name, phase ?? 0)
+      model.updateMatrixWorld(true)
+      const idle = idleClip(id, model, base, flying, phase ?? 0)
+      bind(idle)
+      this.idlePeriod = idle.duration * (flying ? 1.2 : 1)
+    }
 
-    // Frame the planted stance and the reach of raised weapons. For flying
-    // units also measure a complete flap before folding the wings for idle.
+    // Authored hovers include their full flight height and wing strokes.
     this.pose('idle', 0)
     model.updateMatrixWorld(true)
     const bounds = this.bounds = new T.Box3().setFromObject(model, true)
@@ -152,6 +157,10 @@ export class Rig {
       back: Math.max(radius, this.bounds.max.z) * size,
       top: this.spec.altitude + this.bounds.max.y * size,
     }
+  }
+
+  flash(color: number, strength: number) {
+    for (const m of this.surfaces) m.emissive.setHex(color).multiplyScalar(strength)
   }
 
   damageScale(fraction: number) {

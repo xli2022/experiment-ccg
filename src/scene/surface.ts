@@ -1,27 +1,33 @@
 import * as T from 'three'
-import { roster } from '../units.ts'
 import type { RigId } from './rig.ts'
 
-// Per-character finish on top of the painted Hades team colours. The three
-// weights control hard highlights, soft fibres, and a translucent outer edge.
+// DW materials already contain their painted colour, normal and metal maps.
+// Echo the base ring at grazing angles without recolouring faces or armour.
+export function teamEdge(source: T.MeshStandardMaterial, side: 0 | 1) {
+  const material = source.clone()
+  if (material.map) material.map.anisotropy = 4
+  material.onBeforeCompile = shader => {
+    shader.uniforms.sideLight = { value: new T.Color(side ? 0xff5741 : 0x479dff) }
+    shader.fragmentShader = 'uniform vec3 sideLight;\n' + shader.fragmentShader.replace(
+      '#include <opaque_fragment>', `
+        outgoingLight += sideLight * .32 * pow(1. - saturate(normal.z), 3.);
+        #include <opaque_fragment>
+      `,
+    )
+  }
+  return material
+}
+
+// Highlights, soft fibres and edge glow for the remaining Hades skins.
 type Finish = [enamel: number, velvet: number, glow: number]
 const finishes: Partial<Record<RigId, Finish>> = {
-  Footman: [.94,.1,0], Archer: [.12,.86,0], Knight: [.68,.15,0],
-  Valkyrie: [.68,.18,.08], GriffinRider: [.34,.56,0], Blunderbuss: [.4,.5,0],
-  Boomerang: [.17,.68,0], Sniper: [.4,.44,0], Cleric: [.12,.74,0],
-  FireMage: [.14,.72,.04], DarkMage: [.24,.5,.06], IceMage: [.24,.77,.07],
   Banshee: [.18,.54,.43], Soulfire: [.19,.1,.82], FallenMage: [.26,.45,.24],
   DeathKnight: [.66,.17,.07], Reaper: [.13,.73,.08], FrostLich: [.34,.16,.3],
   Zombie: [.12,.18,0], BoneArcher: [.26,.14,0], Necromancer: [.29,.44,.08],
   Sphinx: [.63,.25,.04], Succubus: [.27,.35,.05], SkeletalDragon: [.25,.1,.06],
-  Squirrel: [.02,1,0], ShadowWolf: [.06,.95,0], Treant: [.05,.53,0],
-  Alligator: [.29,.14,0], Toad: [.33,.1,0], SlimeGiant: [.35,.04,.42],
-  Infector: [.32,.1,.03], Spider: [.47,.09,.05], Mushroom: [.17,.38,0],
-  IceDragon: [.39,.1,.33], FireDragon: [.22,.2,.12], DragonPup: [.24,.17,.06],
 }
 
 export function unitSurface(id: RigId, map: T.Texture) {
-  const family = id === 'SentryFixed' ? 'Robot' : roster[id].family
   const finish = finishes[id] ?? [.94,.04,.05]
   const material = new T.MeshPhongMaterial({
     map, vertexColors: true, specular: 0x575467, shininess: 23 + finish[0]*15, side: T.DoubleSide,
@@ -29,7 +35,7 @@ export function unitSurface(id: RigId, map: T.Texture) {
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, {
       finish: {value: new T.Vector3(...finish)},
-      warmSkin: {value: family === 'Human' || id === 'Banshee' || id === 'Succubus'},
+      warmSkin: {value: id === 'Banshee' || id === 'Succubus'},
     })
     shader.fragmentShader = `
       uniform vec3 finish;

@@ -52,8 +52,8 @@ export function idleTracks(model: T.Object3D, source: T.AnimationClip, phase: nu
     for (const node of nodes) gestures.set(node, [transform])
     return transform
   }
-  function plant(amplitude: number, footman = false) {
-    updates.push(footwork(joint, register, footman, amplitude))
+  function plant(amplitude: number) {
+    updates.push(footwork(joint, register, amplitude))
   }
 
   // Rotate a paired grip around one shared point. Moving both clavicles

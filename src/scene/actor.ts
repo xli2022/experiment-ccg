@@ -146,16 +146,16 @@ export class Actor {
     } else if (dead) {
       rig.pose(spec.die, fall, time)
     } else if (moving) {
-      rig.pose(spec.move, (shift * (previous ? 1 : 1.5)) % 1, time)
+      // Advance the authored walk by the distance covered on the ground.
+      const cycles = 'stride' in spec && spec.stride
+        ? root.position.distanceTo(start) / (spec.stride * size)
+        : shift * (previous ? 1 : 1.5)
+      rig.pose(spec.move, cycles % 1, time)
     } else if (morphing) {
       rig.pose(spec.attack, action / .59, time)
     } else if (cast && shift >= 1) {
       // Stay in the idle loop until the other units finish advancing.
-      // Use the second cast for the Toad pull, Necromancer's leech and
-      // FireDragon's two-target breath. Basic attacks keep the default clip.
-      const alternate = (frame.kind === 'skill' && (u.id === 'Toad' || u.id === 'Necromancer'))
-        || (u.id === 'FireDragon' && frame.strikes.filter(s => s.from === key).length > 1)
-      const special = alternate ? spec.special : null
+      const special = frame.kind === 'skill' && u.id === 'Necromancer' ? spec.special : null
       const contact = special?.strike ?? spec.strike
       // Warp the pre-hit and recovery halves independently around the original
       // strike keyframe. Projectiles leave the weapon before simultaneous damage.
@@ -168,7 +168,7 @@ export class Actor {
       rig.idle(time, key)
     }
     const flash = motion && (hurt || bonus) ? Math.max(0, 1 - Math.abs(action - hitAt - .04) * 9) : 0
-    rig.material.emissive.setHex(hurt ? 0xff784a : 0x5bffaa).multiplyScalar(flash * .47)
+    rig.flash(hurt ? 0xff784a : 0x5bffaa, flash * .47)
     this.center.copy(root.position)
     this.center.y += rig.focus * size
     // Freeze the source of the trail when the shot leaves the weapon.

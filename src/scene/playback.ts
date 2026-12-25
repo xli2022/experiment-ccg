@@ -36,10 +36,15 @@ function release(scene: T.Scene) {
     if (obj instanceof T.Mesh || obj instanceof T.Points || obj instanceof T.Sprite) {
       if (!(obj instanceof T.Sprite)) resources.add(obj.geometry)
       resources.add(obj.material)
-      if (obj.material.map) resources.add(obj.material.map)
+      for (const value of Object.values(obj.material)) {
+        if (value instanceof T.Texture) resources.add(value)
+      }
     }
   })
-  for (const item of resources) item.dispose()
+  for (const item of resources) {
+    if (item instanceof T.Texture) item.image?.close?.()
+    item.dispose()
+  }
 }
 
 export function playback(canvas: HTMLCanvasElement, battle: Battle, settings: () => PlaybackOptions,

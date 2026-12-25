@@ -84,6 +84,7 @@ export async function syncModels(root: string, ranged: Map<string, boolean>) {
   mkdirSync('public/art', { recursive: true })
   await texture(basis, join(root, 'native/assets', arena.albedoTexture), 'public/art/arena6.webp', 2048)
   mkdirSync(target, { recursive: true })
+  const existing = read('src/rigs.json')
   const profiles: Record<string, object> = {}
   // Sentry deploys into its stationary turret rig to fire.
   for (const [id, shoots] of new Map([...ranged, ['SentryFixed', true] as const])) {
@@ -97,9 +98,15 @@ export async function syncModels(root: string, ranged: Map<string, boolean>) {
     if ([animator, transform].some(t => !t.Scale.every(n => n === t.Scale[0])) ||
         !unit.sizeScales?.length || !unit.takeDamageScale?.length)
       throw new Error('Unexpected unit scale data on ' + id)
-    const shield: PrefabNode | undefined = id === 'Footman'
-      ? read(join(folder, 'extras/Shield/prefab.json')).Entities.find((e: PrefabNode) => e.MeshComponent)
-      : undefined
+    const stats = {
+      sizeScales: unit.sizeScales.map((scale: number) => scale * animator.Scale[0]),
+      takeDamageScale: unit.takeDamageScale, radius: unit.radius, ranged: shoots,
+    }
+    // A stats refresh must not replace the baked animations or their cues.
+    if (existing[id]?.source === 'dw') {
+      profiles[id] = { ...existing[id], ...stats }
+      continue
+    }
     const glb = readFileSync(join(folder, id + '.glb'))
     const motions = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12))).animations
     const names = new Set(motions.map((anim: { name: string }) => anim.name))
@@ -115,10 +122,7 @@ export async function syncModels(root: string, ranged: Map<string, boolean>) {
       : .45
     const profile = {
       scale: transform.Scale[0], turn: Math.abs(transform.Rotation[0]) > 3,
-      sizeScales: unit.sizeScales.map((scale: number) => scale * animator.Scale[0]),
-      takeDamageScale: unit.takeDamageScale,
-      radius: unit.radius, altitude: unit.altitude, lift: transform.Position[1], ranged: shoots,
-      shieldScale: shield?.TransformComponent.Scale[0],
+      ...stats, altitude: unit.altitude, lift: transform.Position[1],
       idle: take(unit.clips.idle[0]), move: take(unit.clips.move[0], true),
       attack: take(attack), die: take(unit.clips.die[0]),
       strike: cue(attack),
@@ -131,8 +135,6 @@ export async function syncModels(root: string, ranged: Map<string, boolean>) {
       await texture(basis, join(folder, file), join(target, id + '-' + team + '.webp'))
     }
   }
-  const shield = readFileSync(join(source, 'Footman/extras/Shield/FootmanShield.glb'))
-  writeFileSync(join(target, 'Shield.glb.gz'), gzipSync(await polishModel(shield)))
   writeFileSync('src/rigs.json', JSON.stringify(profiles, null, 2) + '\n')
-  console.log('Synced', Object.keys(profiles).length, 'rigs and their team textures.')
+  console.log('Synced', Object.keys(profiles).length, 'rig profiles. Kept DW models and portraits.')
 }

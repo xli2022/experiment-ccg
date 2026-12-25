@@ -6,16 +6,16 @@ type Register = (nodes: T.Object3D[]) => T.Matrix4
 // Two-bone IK in the standing frame. Move the pelvis between the feet,
 // bend each knee in its original plane and counter-rotate the ankle so
 // the sole keeps its position and orientation. Run only when baking a clip.
-export function footwork(joint: Joint, register: Register, footman: boolean, amplitude: number) {
-  const pelvis = register([joint(footman ? 'Waist' : 'Bip001_Pelvis')])
+export function footwork(joint: Joint, register: Register, amplitude: number) {
+  const pelvis = register([joint('Bip001_Pelvis')])
   const offset = new T.Vector3()
   const start = (node: T.Object3D) => node.getWorldPosition(new T.Vector3())
 
   function leg(side: 'L_' | 'R_') {
-    const prefix = (footman ? '' : 'Bip001_') + side
-    const thigh = joint(prefix + (footman ? 'Hip' : 'Thigh'))
-    const calf = joint(prefix + (footman ? 'Knee' : 'Calf'))
-    const foot = joint(prefix + (footman ? 'Ankle' : 'Foot'))
+    const prefix = 'Bip001_' + side
+    const thigh = joint(prefix + 'Thigh')
+    const calf = joint(prefix + 'Calf')
+    const foot = joint(prefix + 'Foot')
     const hip = start(thigh), knee = start(calf), ankle = start(foot)
     const upper = knee.clone().sub(hip), lower = ankle.clone().sub(knee)
     const a = upper.length(), b = lower.length()

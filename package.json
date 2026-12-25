@@ -14,6 +14,7 @@
     "test:audio": "node --experimental-strip-types tests/audio.browser.ts",
     "test:matchmaking": "node --experimental-strip-types tests/matchmaking.browser.ts",
     "sync:units": "node --experimental-strip-types scripts/sync-units.ts",
+    "sync:dw": "node --experimental-strip-types scripts/sync-dw.ts",
     "balance": "node --experimental-strip-types scripts/balance.ts"
   },
   "dependencies": {
