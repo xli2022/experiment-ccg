@@ -109,17 +109,18 @@ try {
 
   // A real fight, with both the ranged shot and two melee attacks. Listen
   // for Chrome's playing event so a rejected play() cannot pass the test.
-  const other = newRun(123)
-  other.squad = [makeUnit('Footman'), null, null, null, null]
+  // Sentry is on sale from round nine. This Footman outlasts the Archer's shot and falls her in the second clash.
+  const other = { ...newRun(123), round: 9 }
+  other.squad = [{ ...makeUnit('Footman'), attack: 3, health: 14 }, null, null, null, null]
   const publish = await fetch(url + matchPath, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...recordSquad(other), player: 'e'.repeat(32) }),
   })
   assert.equal(publish.status, 200)
-  const run = newRun(235)
-  run.squad = [makeUnit('Archer'), null, null, null, null]
-  run.shop[1] = { id: 'Archer', frozen: false }
-  run.shop[2] = { id: 'Sentry', frozen: false }
+  const run = { ...newRun(235), round: 9 }
+  run.squad = [{ ...makeUnit('Archer'), attack: 5, health: 5 }, null, null, null, null]
+  run.shop = (['FireMage', 'Archer', 'Sentry', 'Footman'] as const).map(id => ({ id, frozen: false }))
+  run.items = [null, null]
   await page.addInitScript(run => {
     localStorage.setItem('rumble-row.run.v1', JSON.stringify({run, phase:'shop'}))
     const Native = window.Audio
@@ -149,7 +150,7 @@ try {
   assert.equal(events.length, 0)
   await Promise.all([waitFor('playing fire_mage_ready.mp3 1'), recruit.tap()])
   await Promise.all([waitFor('playing archer_ready.mp3 1'), offer(1).click()])
-  assert.equal(await page.locator('.squad-row .rank-2').count(), 1)
+  assert.equal(await page.locator('.squad-row .pips').count(), 1)
   await Promise.all([
     waitFor('playing sentry_ready.mp3 1'),
     offer(2).dragTo(page.locator('[data-slot="2"] .card-button')),

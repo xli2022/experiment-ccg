@@ -13,7 +13,8 @@
     "test:touch": "node --experimental-strip-types tests/touch.browser.ts",
     "test:audio": "node --experimental-strip-types tests/audio.browser.ts",
     "test:matchmaking": "node --experimental-strip-types tests/matchmaking.browser.ts",
-    "sync:units": "node --experimental-strip-types scripts/sync-units.ts"
+    "sync:units": "node --experimental-strip-types scripts/sync-units.ts",
+    "balance": "node --experimental-strip-types scripts/balance.ts"
   },
   "dependencies": {
     "@fontsource/lilita-one": "^5.3.1",

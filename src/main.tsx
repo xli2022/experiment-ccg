@@ -8,7 +8,8 @@ import { Arena, Result } from './Arena.tsx'
 import { findOpponent } from './matchmaking.ts'
 import { readStored, writeStored } from './storage.ts'
 import { opponentName, validSnapshot, type GameSave } from './squads.ts'
-import { battleFor, GOAL, newRun, nextRound, resumeShop, score, shopMove, validSave, type Run } from './game.ts'
+import { battleFor, GOAL, GROWS, LIVES, newRun, nextRound, OPENS, score, shopMove, validSave, type Run } from './game.ts'
+import { tierLabel } from './units.ts'
 import { sound } from './audio.ts'
 import { useMusic } from './music.ts'
 import '@fontsource/lilita-one/latin-400.css'
@@ -27,7 +28,7 @@ function load(): GameSave {
   try {
     const save = JSON.parse(readStored('run.v1') ?? 'null')
     if (validSave(save)) {
-      if (save.phase === 'shop') return { run: resumeShop(save.run), phase: 'shop' }
+      if (save.phase === 'shop') return { run: save.run, phase: 'shop' }
       if (!save.opponent) return { run: save.run, phase: save.phase }
       const other = save.opponent
       if (validSnapshot(other) && other.round === save.run.round) {
@@ -73,18 +74,22 @@ function Header({ run, open }: { run: Run; open: (panel: Panel) => void }) {
 
 function Instructions() {
   return <div className="instructions">
-    <section><Icon name="trophy"/><div><h3>Win five trophies</h3>
-      <p>Win a trophy for each victory. A defeat costs one life. Draws cost nothing.</p></div></section>
+    <section><Icon name="trophy"/><div><h3>Win {GOAL} trophies</h3>
+      <p>Win a trophy for each victory. A defeat costs one of your {LIVES} lives. Draws cost nothing.</p></div></section>
     <section><Icon name="flag"/><div><h3>Find an opponent</h3>
       <p>Battle adds your squad to this round’s pool and picks another player’s lineup. If no match is available, you’ll face a Demo Squad.</p></div></section>
     <section><Icon name="coin"/><div><h3>Recruit your squad</h3>
-      <p>Start with 10 gold. Tap a card to inspect it and choose Recruit, or drag it to an empty slot. With a mouse, click to buy. Cards cost 3 gold and rerolls cost 1. Gold resets each round.</p></div></section>
-    <section><Icon name="star"/><div><h3>Merge and arrange</h3>
-      <p>A matching card adds a star and +2/+2. At three stars, extra copies give +1/+1. Drag to arrange your squad or select a unit to move, swap or sell it for its star count.</p></div></section>
-    <section><Icon name="snow"/><div><h3>Save a card for later</h3>
-      <p>Freeze the shop or a single card to keep it through rerolls and into the next round. Tap a card and choose Freeze, or click its snowflake. Frozen cards thaw when you return from battle.</p></div></section>
+      <p>Each round brings 10 gold, and what you don’t spend is lost. Cards and items cost 3 gold and rerolls cost 1. Tap a card to inspect it and choose Recruit, or drag it to an empty slot. With a mouse, click to buy.</p></div></section>
+    <section><Icon name="star"/><div><h3>Merge to level up</h3>
+      <p>A matching card merges into yours for +1/+1. Two copies earn a second star and three more a third, and each star strengthens the ability. Earning a star adds a card from the next tier to the shop. Drag to arrange your squad or select a unit to move, swap or sell it for its star count.</p></div></section>
+    <section><Icon name="up"/><div><h3>A growing shop</h3>
+      <p>A new tier of stronger cards and items opens every two rounds, up to {tierLabel(OPENS.length)} in round {OPENS.at(-1)}. The shop gains a second item in round {GROWS.items} and a fourth card in round {GROWS.units}.</p></div></section>
+    <section><Icon name="Elixir"/><div><h3>Use items</h3>
+      <p>Supplies raise a unit’s attack and health for good. Gear stays on a unit and works in every battle, and new gear replaces the old. Click an item and then a unit, or drag it onto one.</p></div></section>
+    <section><Icon name="snow"/><div><h3>Save an offer for later</h3>
+      <p>Freeze the shop, a card or an item to keep it through rerolls and into the next round. Tap it and choose Freeze, or click its snowflake. Frozen offers thaw when you return from battle.</p></div></section>
     <section><Icon name="swords"/><div><h3>Lead from the right</h3>
-      <p>Your squad is below the shop. The rightmost card leads. Your blue units enter from the left in the same order, closing empty slots. Survivors advance as units fall. Your squad recovers after battle.</p></div></section>
+      <p>Your squad is below the shop. The rightmost card leads and only leads trade blows, so the others help through their abilities. Some abilities work in the shop instead, and what they give is permanent. A card marked with a warning has no ally where its ability needs one. Survivors advance as units fall. Your squad recovers after battle.</p></div></section>
   </div>
 }
 
@@ -149,8 +154,8 @@ function App() {
       <Header run={run} open={open}/>
       {!battle
         ? <Shop run={run} audio={audio} motion={motion} matching={matching} blocked={blocked}
-            onMove={move => {
-              const next = shopMove(run, move)
+            onMove={(move, notes) => {
+              const next = shopMove(run, move, notes)
               setSave({ run: next, phase: 'shop' })
               return next
             }}

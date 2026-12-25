@@ -32,6 +32,11 @@
 }
 .squad-row .tip::before { top: auto; bottom: calc(-.39em - 2px); transform: rotate(225deg); background: var(--ink); }
 .tip small { display: block; margin-top: .55em; color: #79d7d1; font: 700 .7em/1.5 var(--numbers); }
+.tip .caution, .unit-info .caution { color: #ffb26b; }
+.carried { display: flex; align-items: center; gap: .55em; margin-top: .6em; text-align: left; font-size: .86em; }
+.carried .icon { width: 2em; height: 2em; }
+.carried b { font-weight: 400; color: var(--gold); }
+.dialog .carried b { color: #92452a; }
 .tip .mini { margin-top: .7em; font-size: .9em; pointer-events: auto; }
 .tip .cost { color: var(--ink); }
 .tip .sell { --face: coral; --edge: #da483c; }
@@ -41,7 +46,7 @@
 .shop-board:not(.dragging,.pinned) .card-button:focus-visible ~ .tip { display: block; }
 @media (hover:hover) {
   .shop-board:not(.dragging,.pinned) .slot:hover { z-index: 4; }
-  .shop-board:not(.dragging,.pinned) .slot:hover .tip { display: block; animation: tip-in .14s .32s backwards; }
+  .shop-board:not(.dragging,.pinned) :is(.slot, .ware):hover > .tip { display: block; animation: tip-in .14s .32s backwards; }
 }
 @keyframes tip-in { from { opacity: 0; transform: translate(-50%, 4px); } }
 .notice {
@@ -135,7 +140,14 @@ h3 { font: 400 1.24em/1.22 var(--body); margin: .1em 0 .2em; }
   gap: 1em;
   text-align: left;
 }
+.scaling { display: flex; gap: 1em; margin-top: .45em; color: #92452a; }
+.scaling span { display: flex; align-items: center; gap: .1em; }
+.scaling .icon { width: .95em; height: .95em; margin-right: -.12em; }
+.scaling .icon:last-of-type { margin-right: .28em; }
 .preview-card { width: 6.25em; flex: none; }
+.preview-item { width: 6.25em; flex: none; aspect-ratio: 1 / .73; container-type: inline-size; }
+/* The zoom icon sits in the same corner, and the label beside the card names the tier. */
+.library .tier { display: none; }
 .library .preview-card { cursor: zoom-in; border-radius: .5em; transition: transform .2s; }
 .preview-card > .i-zoom {
   position: absolute;

@@ -22,7 +22,8 @@ async function player() {
   await page.locator('.battle').waitFor()
   assert.equal(await page.locator('.squad-row .vacancy').count(), 5)
   assert.ok(await page.locator('.battle').isDisabled())
-  await page.locator('.shop-row .slot').nth(4).locator('.card-button').click()
+  // Every first shop offers Footman, Fire Mage and Alligator. Recruit the Alligator.
+  await page.locator('.shop-row .slot').nth(2).locator('.card-button').click()
   assert.ok(await page.locator('.battle').isEnabled())
   return page
 }
@@ -43,21 +44,21 @@ async function next(page: Page) {
 
 try {
   const a = await player()
-  await a.locator('.shop-row .slot').nth(3).locator('.card-button').click()
+  await a.locator('.shop-row .slot').nth(1).locator('.card-button').click()
   await a.locator('.shop-row .card-button').first().click()
   await a.locator('[data-slot="0"] .card-button').click()
   await a.locator('[data-slot="1"] .card-button').click()
   const prepared = await a.locator('.squad-row .card-name').allTextContents()
-  assert.deepEqual(prepared, ['Fire Mage', 'Valkyrie', 'Alligator'])
+  assert.deepEqual(prepared, ['Footman', 'Alligator', 'Fire Mage'])
   const opening = await battle(a)
   await a.waitForFunction(() => {
     const lead = document.querySelector('.side-0.leading')?.getBoundingClientRect()
     return lead && lead.x > window.innerWidth * .3
   })
   const deployed = await a.locator('.side-0').evaluateAll(nodes =>
-    nodes.sort((a,b) => a.getBoundingClientRect().x - b.getBoundingClientRect().x).map(n => n.getAttribute('title')))
+    nodes.sort((a,b) => a.getBoundingClientRect().x - b.getBoundingClientRect().x).map(n => n.querySelector('h3')?.textContent))
   assert.deepEqual(deployed, prepared)
-  assert.equal(await a.locator('.side-0.leading').getAttribute('title'), 'Alligator')
+  assert.equal(await a.locator('.side-0.leading h3').textContent(), 'Fire Mage')
   assert.equal(opening.opponent?.source, 'demo')
   assert.match(await a.locator('.matchup').innerText(), /Demo Squad/i)
   await a.close()
@@ -71,7 +72,7 @@ try {
   assert.match(await b.locator('.matchup').innerText(), /Player Squad/i)
   assert.deepEqual(await b.locator('.side-1').evaluateAll(nodes =>
     nodes.map(node => node.getAttribute('aria-label')?.split(',')[0])),
-    ['Enemy Alligator', 'Enemy Valkyrie', 'Enemy Fire Mage'])
+    ['Enemy Fire Mage', 'Enemy Alligator', 'Enemy Footman'])
   // Simulate a player returning mid-battle with only pre-rename storage.
   const previous = await b.evaluate(() => {
     const settings = { audio: false, music: false, speed: 1, motion: true }

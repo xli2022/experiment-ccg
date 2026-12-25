@@ -35,8 +35,11 @@ async function play(fallback: boolean) {
   page.on('pageerror', e => errors.push(e.message.slice(0,240)))
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0,240)) })
   page.on('request', r => { if (r.url().startsWith('http')) errors.push(r.url()) })
-  // Round two after recruiting three units from an empty squad.
-  const first = [4,0,1].reduce((run, i) => shopMove(run, ['buy',i]), newRun(8))
+  // Round two after recruiting the three opening cards into an empty squad.
+  // This seed's second shop holds one copy and two new cards, and it meets a
+  // five-unit demo squad with no pulls, copies or defeats before the second
+  // clash, so both lines can be measured while paused.
+  const first = [0,1,2].reduce((run, i) => shopMove(run, ['buy',i]), newRun(760))
   await page.addInitScript(({ run, fallback }) => {
     localStorage.setItem('rumble-row.run.v1', JSON.stringify({ run, phase: 'shop' }))
     if (fallback) {
@@ -57,11 +60,13 @@ async function play(fallback: boolean) {
   assert.equal(await page.locator('.hud h1').textContent(), 'Rumble Row')
   await button(page, 'Unit guide').click()
   const factions = ['Human', 'Robot', 'Monster', 'Undead']
-  assert.deepEqual(await page.locator('.filters button').allTextContents(), ['All', ...factions])
+  assert.deepEqual(await page.locator('.filters button').allTextContents(), ['All', ...factions, 'Items'])
+  await button(page, 'Items').click()
+  assert.equal(await page.locator('.library article').count(), 9)
   for (const faction of factions) {
     await button(page, faction).click()
-    assert.deepEqual(await page.locator('.library .family').allTextContents(),
-      Array(12).fill(faction + ' · Level 1'))
+    assert.deepEqual((await page.locator('.library .family').allTextContents()).toSorted(),
+      ['I', 'II', 'III', 'IV', 'V', 'VI'].flatMap(tier => Array(2).fill(`${faction} · Tier ${tier} · Level 1`)).toSorted())
   }
   await button(page, 'All').click()
   assert.equal(await page.locator('.library article').count(), 48)
@@ -130,10 +135,11 @@ async function play(fallback: boolean) {
     assert.equal(right.length, units.length / 2, `${faction} card directions should be balanced`)
   }
   const footmanTransform = await button(page, 'View Footman art').locator('img').evaluate(img => getComputedStyle(img).transform)
-  const archer = button(page, 'View Archer art')
-  await archer.click()
+  // Fire Mage is the second card of the guide, which lists cards in the order the shop opens them.
+  const mage = button(page, 'View Fire Mage art')
+  await mage.click()
   const art = page.getByRole('dialog', { name: 'Card art' })
-  assert.equal(await art.locator('img').getAttribute('src'), await archer.locator('img').getAttribute('src'))
+  assert.equal(await art.locator('img').getAttribute('src'), await mage.locator('img').getAttribute('src'))
   const uncropped = await art.locator('img').evaluate(img =>
     Math.abs(img.clientHeight - img.clientWidth * 9 / 8) < 1 && img.clientWidth === img.parentElement!.clientWidth)
   assert.ok(uncropped, 'The gallery shows the entire painting')
@@ -146,7 +152,7 @@ async function play(fallback: boolean) {
   assert.equal(await art.locator('strong').textContent(), 'Footman')
   await page.keyboard.press('Escape')
   await art.waitFor({state: 'detached'})
-  assert.ok(await archer.evaluate(el => el === document.activeElement))
+  assert.ok(await mage.evaluate(el => el === document.activeElement))
   await button(page, 'Close').click()
   for (const [width,height] of sizes) {
     await page.setViewportSize({ width, height })
@@ -163,9 +169,11 @@ async function play(fallback: boolean) {
   }
   await page.setViewportSize({ width: 1280, height: 720 })
   for (const i of [0,1,2]) await page.locator('.shop-row .slot').nth(i).locator('.card-button').click()
-  assert.equal(await page.locator('.squad-row .rank-2').count(), 1)
+  // The copy merged for one of the three needed for a second star.
+  assert.equal(await page.locator('.squad-row .pips').count(), 1)
   const prepared = await page.locator('.squad-row .card-name').allTextContents()
-  assert.equal(prepared.at(-1), 'Valkyrie')
+  assert.equal(prepared.length, 5)
+  assert.equal(prepared.at(-1), 'Footman')
   await button(page, 'Battle').click()
   assert.match(await page.locator('.army').first().innerText(), /Your Squad/i)
   await page.locator('.preparing').waitFor({ state: 'detached' })
@@ -191,7 +199,7 @@ async function play(fallback: boolean) {
     assert.ok(tags[5].x - tags[4].x > 2 * slot, 'Leave two standard slots between the leads')
     const deployed = await page.locator('.marker.side-0').evaluateAll(units =>
       units.sort((a,b) => a.getBoundingClientRect().x - b.getBoundingClientRect().x)
-        .map(unit => unit.getAttribute('title')))
+        .map(unit => unit.querySelector('h3')?.textContent))
     assert.deepEqual(deployed, prepared, 'Allied battle order matches the bottom row left to right')
     for (const side of [0, 1]) {
       const centers = await page.locator(`.side-${side} .tag`).evaluateAll(tags =>

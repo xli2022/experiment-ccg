@@ -1,19 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
-import { Card, Details, Portrait } from './Card.tsx'
+import { Card, Details, ItemDetails, ItemTile, Portrait } from './Card.tsx'
 import { Icon } from './Icons.tsx'
-import { ids, makeUnit, roster, type UnitId } from './units.ts'
+import { cards, ids, itemIds, makeUnit, roster, skillSteps, type UnitId } from './units.ts'
 
-const families = ['All', ...new Set(ids.map(id => roster[id].family))]
+const families = ['All', ...new Set(ids.map(id => roster[id].family)), 'Items']
+// In the order the shop opens them.
+const byTier = ids.toSorted((a, b) => cards[a].tier - cards[b].tier)
 
 export function Guide() {
   const [family, select] = useState('All')
   const [art, showArt] = useState<number | null>(null)
-  const units = ids.filter(id => family === 'All' || roster[id].family === family)
+  const units = byTier.filter(id => family === 'All' || roster[id].family === family)
   return <>
-    <div className="filters" role="group" aria-label="Filter by faction">{families.map(f =>
+    <div className="filters" role="group" aria-label="Filter by faction or show items">{families.map(f =>
       <button key={f} className="mini" aria-pressed={family === f} onClick={()=>select(f)}>{f}</button>)}
     </div>
     <div className="library" key={family}>
+      {family === 'Items' && itemIds.map(id => <article key={id}>
+        <div className="preview-item"><ItemTile id={id}/></div>
+        <div><ItemDetails id={id}/></div>
+      </article>)}
       {units.map((id, i) => {
         const unit = makeUnit(id)
         return <article key={id}>
@@ -22,7 +28,14 @@ export function Guide() {
             <Card unit={unit}/>
             <Icon name="zoom"/>
           </button>
-          <div><Details unit={unit}/></div>
+          <div>
+            <Details unit={unit}/>
+            <p className="scaling" aria-label={`${skillSteps(id)[0]} at two stars, ${skillSteps(id)[1]} at three stars`}>
+              {skillSteps(id).map((n, i) => <span key={i}>
+                {Array.from({ length: i + 2 }, (_, star) => <Icon key={star} name="star"/>)}{n}
+              </span>)}
+            </p>
+          </div>
         </article>
       })}
     </div>

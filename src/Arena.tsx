@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { asset } from './assets.ts'
 import { Icon } from './Icons.tsx'
-import { roster } from './units.ts'
+import { items, roster, skillText } from './units.ts'
 import type { Battle, Outcome } from './battle.ts'
 import { rivalName, score, GOAL, type Run } from './game.ts'
 import { participants, playback } from './scene/playback.ts'
@@ -70,8 +70,17 @@ export function Arena({ battle, round, onFinish, audio, motion, paused, setPause
       const name = roster[u.id].name + (u.echo ? ' copy' : '')
       const maximum = Math.max(unit.health, u.health, ...battle.frames.slice(0, step).map(f =>
         f.lines[side].find(v => v.key === u.key)?.health ?? 0))
-      return <div key={unit.key} data-key={unit.key} className={`marker side-${side}`} title={name}
-        aria-label={`${side ? 'Enemy' : 'Allied'} ${name}, ${u.attack} attack, ${Math.max(0, u.health)} health`}>
+      const ability = u.echo ? 'A copy with no ability.' : skillText(u)
+      const gear = u.gear && items[u.gear]
+      return <div key={unit.key} data-key={unit.key} className={`marker side-${side}`}
+        aria-label={`${side ? 'Enemy' : 'Allied'} ${name}, ${u.attack} attack, ${Math.max(0, u.health)} health. ${ability}${gear ? ` Carries ${gear.name}.` : ''}`}>
+        {/* The scene animates the last child, so the tip comes first. */}
+        <div className="tip">
+          <div className="family">{side ? 'Enemy' : 'Your'} {roster[u.id].family} <span>·</span> Level {u.level}</div>
+          <h3>{name}</h3>
+          <p>{ability}</p>
+          {gear && <p className="carried"><Icon name={u.gear!}/><span><b>{gear.name}.</b> {gear.text}</span></p>}
+        </div>
         <div className="tag">
           <span><Icon name="sword"/>{u.attack}</span><span><Icon name="heart"/>{Math.max(0, u.health)}</span>
           <div className="life" style={{ backgroundSize: `${100 / Math.min(maximum, 12)}% 100%` }}><i style={{ width: Math.max(0, 100 * u.health / maximum) + '%' }}/></div>
@@ -111,7 +120,7 @@ export function Result({ run, battle, proceed, opponent }: ResultProps) {
   const { lives, wins, finished } = score(run, outcome)
   const title = !finished ? titles[outcome] : lives ? 'Champion' : 'Run Over'
   const summary: Record<Outcome, string> = {
-    win: finished ? 'Five trophies won. The crown is yours!' : 'Your squad earned a trophy.',
+    win: finished ? 'Ten trophies won. The crown is yours!' : 'Your squad earned a trophy.',
     loss: finished ? 'Your squad lost its last life.' : 'Your squad lost one life.',
     draw: 'No trophy awarded. No life lost.',
   }

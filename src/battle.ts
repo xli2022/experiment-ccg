@@ -1,6 +1,7 @@
-import { cards, roster, type Skill, type Unit } from './units.ts'
+import { cards, gain, grade, roster, type Skill, type Unit } from './units.ts'
 
-export type Fighter = Unit & { key: number; echo?: boolean }
+// Copies have no ability or gear. A plume is spent the first time it saves its bearer.
+export type Fighter = Unit & { key: number; echo?: boolean; spent?: boolean }
 type Side = 0 | 1
 type Lines = [Fighter[], Fighter[]]
 export type Strike = { from: number; to: number }
@@ -17,7 +18,12 @@ export interface Battle { frames: Frame[]; outcome: Outcome }
 const name = (u: Unit) => roster[u.id].name
 const skillOf = (u: Fighter) => u.echo ? undefined : cards[u.id].skill
 const alive = (u: Unit) => u.health > 0
-const buff = (u: Unit, n: number) => { u.attack += n; u.health += n }
+// What each piece of gear is worth in battle.
+const EDGE = 2
+const WARD = 2
+const KEG = 5
+const EFFIGY = 2
+const hurt = (u: Unit, n: number) => n > 0 && u.gear === 'Buckler' ? Math.max(1, n - WARD) : n
 const weaken = (u: Unit, n: number) => { u.attack = Math.max(1, u.attack - n) }
 
 function targets(line: Fighter[], target: Extract<Skill, { target: string }>['target']): Fighter[] {
@@ -44,9 +50,19 @@ export function fight(squad: Unit[], enemy: Unit[]): Battle {
   const frames: Frame[] = []
   const engaged = new Set<number>()
   const record = (kind: Frame['kind'], active: number[], notes: string[], strikes: Strike[] = []) => {
-    frames.push({ kind, active, notes, strikes, lines: structuredClone(lines) })
+    frames.push({ kind, active, notes, strikes, lines: [lines[0].map(u => ({ ...u })), lines[1].map(u => ({ ...u }))] })
   }
   const label = (side: Side, u: Fighter) => (side ? 'Enemy ' : '') + name(u)
+  const wound = (damage: Map<Fighter, number>, t: Fighter, n: number) => damage.set(t, (damage.get(t) ?? 0) + hurt(t, n))
+  // Call after dealing damage and before recording it, so a bearer is never shown defeated.
+  const rise = (notes: string[]) => {
+    for (const side of sides) for (const u of lines[side]) {
+      if (alive(u) || u.gear !== 'Plume' || u.spent) continue
+      u.health = 1
+      u.spent = true
+      notes.push(`${label(side, u)} survives by its plume`)
+    }
+  }
   record('ready', [], ['The two squads face off'])
 
   // Resolve entire waves of defeats together. A blast may cause another wave.
@@ -58,30 +74,36 @@ export function fight(squad: Unit[], enemy: Unit[]): Battle {
       for (const side of sides) {
         const line = lines[side]
         let room = 5 - line.filter(alive).length
+        const copies = (u: Fighter, count: number, n: number) => Array.from({ length: count }, () => {
+          const echo: Fighter = { ...fighter({ id: u.id, level: 1, xp: 0, attack: n, health: n }), echo: true }
+          active.push(echo.key)
+          return echo
+        })
         lines[side] = line.flatMap((u, index) => {
           if (alive(u)) return [u]
+          const left: Fighter[] = []
           const skill = skillOf(u)
-          if (!skill) return []
-          const n = u.level * skill.amount
-          if (skill.kind === 'return') {
+          const n = skill ? grade(u) * skill.amount : 0
+          if (skill?.kind === 'return') {
             const count = Math.min(room, skill.count)
             room -= count
-            notes.push(`${label(side, u)} leaves ${count} ${n}/${n} ${count === 1 ? 'copy' : 'copies'}`)
-            return Array.from({ length: count }, () => {
-              const echo = fighter({ ...u, level: 1, health: n, attack: n })
-              active.push(echo.key)
-              return { ...echo, echo: true }
-            })
+            if (count) notes.push(`${label(side, u)} leaves ${count} ${n}/${n} ${count === 1 ? 'copy' : 'copies'}`)
+            left.push(...copies(u, count, n))
           }
-          if (skill.kind === 'rally') {
+          if (skill?.kind === 'rally') {
             const next = line.slice(index + 1).find(alive)
             if (next) {
-              buff(next, n)
+              gain(next, n, n)
               active.push(next.key)
               notes.push(`${label(side, u)} grants ${name(next)} +${n}/+${n}`)
             }
           }
-          return []
+          if (u.gear === 'Effigy' && room > 0) {
+            room--
+            notes.push(`${label(side, u)} leaves an effigy`)
+            left.push(...copies(u, 1, EFFIGY))
+          }
+          return left
         })
       }
       // Queue both sides' retaliation so a blast cannot cancel only the
@@ -92,21 +114,26 @@ export function fight(squad: Unit[], enemy: Unit[]): Battle {
         const other = lines[1 - side]
         for (const u of fallen[side]) {
           const skill = skillOf(u)
-          if (skill?.kind !== 'blast' || !other.length) continue
-          const n = skill.amount * u.level
-          for (const t of targets(other, skill.target)) damage.set(t, (damage.get(t) ?? 0) + n)
-          notes.push(`${label(side, u)} explodes for ${n} damage`)
+          if (skill?.kind === 'blast' && other.length) {
+            const n = skill.amount * grade(u)
+            for (const t of targets(other, skill.target)) wound(damage, t, n)
+            notes.push(`${label(side, u)} explodes for ${n} damage`)
+          }
+          if (u.gear === 'PowderKeg' && other.length) {
+            wound(damage, other[0], KEG)
+            notes.push(`${label(side, u)}’s powder keg bursts for ${KEG} damage`)
+          }
         }
         for (const u of lines[side]) {
           const skill = skillOf(u)
           if (!skill || !fallen[side].length) continue
-          const n = u.level * skill.amount * fallen[side].length
+          const n = grade(u) * skill.amount * fallen[side].length
           if (skill.kind === 'leech' && alive(u)) {
-            buff(u, n)
+            gain(u, n, 0)
             active.push(u.key)
-            notes.push(`${label(side, u)} gains +${n}/+${n}`)
+            notes.push(`${label(side, u)} gains ${n} attack`)
           } else if (skill.kind === 'vengeance' && other.length) {
-            damage.set(other[0], (damage.get(other[0]) ?? 0) + n)
+            wound(damage, other[0], n)
             strikes.push({ from: u.key, to: other[0].key })
             active.push(u.key)
             notes.push(`${label(side, u)} fires for ${n} damage`)
@@ -114,6 +141,7 @@ export function fight(squad: Unit[], enemy: Unit[]): Battle {
         }
       }
       for (const [t, n] of damage) t.health -= n
+      rise(notes)
       if (notes.length) record('skill', active, notes, strikes)
     }
   }
@@ -132,7 +160,7 @@ export function fight(squad: Unit[], enemy: Unit[]): Battle {
       for (const [i, u] of line.entries()) {
         const skill = skillOf(u)
         if (!skill || !group.includes(skill.kind)) continue
-        const n = u.level * skill.amount
+        const n = grade(u) * skill.amount
         const who = label(side, u)
         const adjacent = [line[i - 1], line[i + 1]].filter(Boolean)
         switch (skill.kind) {
@@ -141,28 +169,28 @@ export function fight(squad: Unit[], enemy: Unit[]): Battle {
             if (!last) continue
             other.unshift(last)
             strikes.push({ from: u.key, to: last.key })
-            damage.set(last, (damage.get(last) ?? 0) + n)
+            wound(damage, last, n)
             notes.push(`${who} pulls ${name(last)} forward`)
             break
           }
           case 'fortify':
             if (line.length === 1) continue
-            for (const ally of line) if (ally !== u) ally.health += n
+            for (const ally of line) if (ally !== u) gain(ally, 0, n)
             notes.push(`${who} gives allies +${n} health`)
             break
           case 'protect':
             if (!adjacent.length) continue
-            for (const ally of adjacent) ally.health += n
+            for (const ally of adjacent) gain(ally, 0, n)
             notes.push(`${who} grants nearby allies +${n} health`)
             break
           case 'mentor':
             if (!i) continue
-            buff(line[i - 1], n)
+            gain(line[i - 1], n, n)
             notes.push(`${who} gives ${name(line[i - 1])} +${n}/+${n}`)
             break
           case 'inspire':
             if (!adjacent.length) continue
-            for (const ally of adjacent) ally.attack += n
+            for (const ally of adjacent) gain(ally, n, 0)
             notes.push(`${who} grants nearby allies +${n} attack`)
             break
           case 'weaken':
@@ -174,7 +202,7 @@ export function fight(squad: Unit[], enemy: Unit[]): Battle {
             break
           case 'shot':
             for (const t of targets(other, skill.target)) {
-              damage.set(t, (damage.get(t) ?? 0) + n)
+              wound(damage, t, n)
               strikes.push({ from: u.key, to: t.key })
             }
             notes.push(`${who} shoots for ${n} damage`)
@@ -184,6 +212,7 @@ export function fight(squad: Unit[], enemy: Unit[]): Battle {
       }
     }
     for (const [t, n] of damage) t.health -= n
+    rise(notes)
     if (notes.length) record('skill', active, notes, strikes)
     if (damage.size) resolveFallen()
   }
@@ -193,12 +222,12 @@ export function fight(squad: Unit[], enemy: Unit[]): Battle {
     const leads = [lines[0][0], lines[1][0]]
     const strikes = leads.map((u, i) => ({ from: u.key, to: leads[1 - i].key }))
     const notes: string[] = []
-    const hits = leads.map(u => u.attack)
+    const hits = leads.map(u => u.attack + (u.gear === 'Whetstone' ? EDGE : 0))
     for (const side of sides) {
       const u = leads[side]
       const skill = skillOf(u)
       if (!skill) continue
-      const n = skill.amount * u.level
+      const n = skill.amount * grade(u)
       if (skill.kind === 'charge' && !engaged.has(u.key)) {
         hits[side] += n
         notes.push(`${label(side, u)} charges for +${n} damage`)
@@ -208,7 +237,7 @@ export function fight(squad: Unit[], enemy: Unit[]): Battle {
         for (const t of victims) {
           if (t === leads[1 - side]) hits[side] += n
           else {
-            t.health -= n
+            t.health -= hurt(t, n)
             strikes.push({ from: u.key, to: t.key })
           }
         }
@@ -219,13 +248,14 @@ export function fight(squad: Unit[], enemy: Unit[]): Battle {
       const u = leads[side]
       const skill = skillOf(u)
       if (!engaged.has(u.key) && skill?.kind === 'guard') {
-        const blocked = Math.min(hits[1 - side], u.level * skill.amount)
+        const blocked = Math.min(hits[1 - side], grade(u) * skill.amount)
         hits[1 - side] -= blocked
         notes.push(`${label(side, u)} blocks ${blocked} damage`)
       }
-      u.health -= hits[1 - side]
+      u.health -= hurt(u, hits[1 - side])
       engaged.add(u.key)
     }
+    rise(notes)
     notes.unshift(`${name(leads[0])} vs. ${name(leads[1])}`)
     record('clash', leads.map(u => u.key), notes, strikes)
 
@@ -236,16 +266,16 @@ export function fight(squad: Unit[], enemy: Unit[]): Battle {
       const foe = leads[1 - side]
       const skill = skillOf(u)
       if (!skill || !alive(u)) continue
-      const n = u.level * skill.amount
+      const n = grade(u) * skill.amount
       const who = label(side, u)
       if (skill.kind === 'rage') {
-        u.attack += n
+        gain(u, n, 0)
         extra.push(`${who} gains ${n} attack`)
       } else if (skill.kind === 'growth' || (skill.kind === 'devour' && !alive(foe))) {
-        buff(u, n)
+        gain(u, n, n)
         extra.push(`${who} gains +${n}/+${n}`)
       } else if (skill.kind === 'drain') {
-        u.health += n
+        gain(u, 0, n)
         extra.push(`${who} restores ${n} health`)
       } else if (skill.kind === 'curse' && alive(foe)) {
         weaken(foe, n)

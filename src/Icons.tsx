@@ -61,6 +61,64 @@ const shapes = {
   pause: <path d="M13 9h14v46H13ZM37 9h14v46H37Z" fill="currentColor"/>,
   skip: <path d="M6 11 38 32 6 53ZM42 11H54V53H42Z" fill="currentColor"/>,
   up: <path fill="currentColor" d="M32 2 60 32H44V59H20V32H4Z"/>,
+  lock: <g stroke="currentColor" strokeWidth="6" strokeLinejoin="round" strokeLinecap="round">
+    <path d="M20 29V20a12 12 0 0 1 24 0v9" fill="none"/>
+    <path d="M13 29H51V57H13Z" fill="currentColor"/>
+  </g>,
+  // Items share their names with the entries in units.ts.
+  Rations: <g stroke={ink} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
+    <path d="M6 40Q6 15 32 15T58 40Q58 51 47 51H17Q6 51 6 40Z" fill="#e2a25a"/>
+    <path d="M12 44Q32 50 52 44" fill="none" stroke="#b9703a" strokeWidth="4"/>
+    <path d="M20 24l4 9M32 21v10M44 24l-4 9" fill="none" stroke="#fff0c2"/>
+  </g>,
+  Effigy: <g stroke={ink} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
+    <path d="M32 26 47 59H17Z" fill="#e6b85c"/>
+    <path d="M10 31H54" strokeWidth="11"/>
+    <path d="M10 31H54" stroke="#e6b85c" strokeWidth="4"/>
+    <circle cx="32" cy="16" r="11" fill="#f3d17c"/>
+    <path d="M26 13l4 4m0-4-4 4M34 13l4 4m0-4-4 4" strokeWidth="2.5" fill="none"/>
+  </g>,
+  Whetstone: <g stroke={ink} strokeWidth="4" strokeLinejoin="round">
+    <path d="M5 41 39 23 59 29V41L25 59 5 53Z" fill="#8f9bab"/>
+    <path d="M5 41 25 47 59 29M25 47V59" fill="none"/>
+    <path d="M45 3l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#ffd243" strokeWidth="3"/>
+  </g>,
+  Buckler: <g stroke={ink} strokeWidth="4">
+    <circle cx="32" cy="32" r="27" fill="#b8742f"/>
+    <circle cx="32" cy="32" r="19" fill="#6fb3d9"/>
+    <circle cx="32" cy="32" r="8" fill="#ffd243"/>
+    <path d="M17 22Q24 14 33 13" fill="none" stroke="#fff3c9" strokeLinecap="round"/>
+  </g>,
+  Elixir: <g stroke={ink} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
+    <path d="M25 6H39V22Q56 30 56 44 56 60 32 60 8 60 8 44 8 30 25 22Z" fill="#d8f3f5"/>
+    <path d="M11 41Q22 35 32 41T53 41Q55 58 32 58 9 58 11 41Z" fill="#e1549a" stroke="none"/>
+    <path d="M25 6H39V22Q56 30 56 44 56 60 32 60 8 60 8 44 8 30 25 22Z" fill="none"/>
+    <path d="M21 6H43" strokeWidth="6"/>
+    <circle cx="24" cy="49" r="3" fill="#ffd0e6" stroke="none"/>
+  </g>,
+  PowderKeg: <g stroke={ink} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
+    <path d="M14 21Q32 15 50 21Q56 40 50 58Q32 63 14 58Q8 40 14 21Z" fill="#b5713a"/>
+    <path d="M11 31Q32 36 53 31M11 48Q32 53 53 48" fill="none" stroke="#584851" strokeWidth="5"/>
+    <path d="M32 18Q32 9 41 9" fill="none"/>
+    <path d="M47 1l2 6 6 1-5 3 2 6-5-4-5 4 2-6-5-3 6-1Z" fill="#ffb02e" strokeWidth="2.5"/>
+  </g>,
+  Medal: <g stroke={ink} strokeWidth="4" strokeLinejoin="round">
+    <path d="M17 4H30L37 27H24Z" fill="#e2493f"/>
+    <path d="M47 4H34L27 27H40Z" fill="#4f8fd6"/>
+    <circle cx="32" cy="42" r="18" fill="#ffca38"/>
+    <path d="m32 31 3.4 7 7.6 1-5.5 5.4 1.3 7.6-6.8-3.6-6.8 3.6 1.3-7.6L21 39l7.6-1Z" fill="#fff29a" strokeWidth="2.5"/>
+  </g>,
+  Banquet: <g stroke={ink} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
+    <path d="M8 46Q8 19 32 19T56 46Z" fill="#dfe6ee"/>
+    <path d="M3 46H61Q61 57 50 57H14Q3 57 3 46Z" fill="#ffca38"/>
+    <circle cx="32" cy="13" r="5" fill="#ffca38"/>
+    <path d="M17 38Q19 27 28 25" fill="none" stroke="#fff"/>
+  </g>,
+  Plume: <g stroke={ink} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round">
+    <path d="M53 5Q61 34 35 50L20 53 18 38Q24 10 53 5Z" fill="#ff7f2a"/>
+    <path d="M49 11Q46 30 31 43L23 46 25 38Q31 19 49 11Z" fill="#ffd243" stroke="none"/>
+    <path d="M44 16 8 60" fill="none"/>
+  </g>,
 }
 
 export type IconName = keyof typeof shapes

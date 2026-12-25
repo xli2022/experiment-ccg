@@ -1,14 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { battleFor, newRun, recruit, swap } from '../src/game.ts'
+import { battleFor, newRun, OPENS, recruit, swap } from '../src/game.ts'
 import { formation } from '../src/scene/view.ts'
-import { makeUnit } from '../src/units.ts'
-import { demoSquad, recordSquad, validSnapshot } from '../src/squads.ts'
+import { cards, ids, itemIds, items, makeUnit } from '../src/units.ts'
+import { demoSquad, recordSquad, station, validSnapshot } from '../src/squads.ts'
 
 test('both sides follow the cards through gaps, pulls, defeats and copies', () => {
   const base = newRun(52)
   base.squad = [makeUnit('Footman'), makeUnit('Archer'), null, null, null]
-  const me = swap(recruit(base, 0, 4), 1, 4)
+  const me = swap(recruit(base, 1, 4), 1, 4)
   const opponent = newRun(10)
   opponent.squad = [makeUnit('SlimeGiant'), null, makeUnit('Toad'), null, makeUnit('Cleric')]
   const other = recordSquad(opponent)
@@ -28,16 +28,16 @@ test('both sides follow the cards through gaps, pulls, defeats and copies', () =
 
 test('a shared squad preserves upgrades and training, with fresh stats for each matchup', () => {
   const run = newRun(21)
-  run.round = 3
-  run.squad = [{...makeUnit('Knight',3), health: 11}, null, makeUnit('Cleric',2),null,null]
+  run.round = 7
+  run.squad = [{...makeUnit('Knight',3), health: 20}, null, makeUnit('Cleric',2),null,null]
   const saved = recordSquad(run)
   const shared = JSON.parse(JSON.stringify(saved))
   assert.ok(validSnapshot(shared))
   assert.deepEqual(shared.squad, saved.squad)
   const player = recruit(recruit(newRun(88), 0), 1)
   const battle = battleFor(player,shared.squad)
-  assert.equal(battle.frames[0].lines[1][0].health, 13)
-  assert.equal(shared.squad[0].health, 11)
+  assert.equal(battle.frames[0].lines[1][0].health, 20 + 2 * cards.Cleric.skill.amount)
+  assert.equal(shared.squad[0].health, 20)
   assert.deepEqual(battleFor(player,shared.squad), battle)
   assert.notDeepEqual(battleFor(swap(player,0,1),shared.squad), battle)
   run.squad[0]!.attack++
@@ -62,21 +62,49 @@ test('each opening demo squad can be beaten with three purchases and no rerolls'
     if (a === b || b === c || a === c) continue
     teams.push(recruit(recruit(recruit(shop, a), b), c))
   }
-  for (let seed = 0; seed < 8; seed++) {
+  const openings = new Set<string>()
+  for (let seed = 0; seed < 16; seed++) {
     const { squad } = demoSquad(newRun(seed))
-    assert.ok(teams.some(team => battleFor(team, squad).outcome === 'win'), `Unbeatable opening for seed ${seed}`)
+    openings.add(squad.map(u => u.id).join())
+    const wins = teams.filter(team => battleFor(team, squad).outcome === 'win').length
+    assert.ok(wins >= teams.length / 2, `Harsh opening for seed ${seed}`)
+    assert.ok(wins < teams.length, `No contest from seed ${seed}`)
   }
+  assert.equal(openings.size, 16)
 })
 
-test('a demo squad follows the round and stays fixed on reroll', () => {
-  for (let seed=0;seed<8;seed++) for (let round=1;round<=12;round++) {
-    const run = { ...newRun(seed), round }
-    const demo = demoSquad(run)
-    assert.equal(demo.round, round)
-    assert.equal(demo.source, 'demo')
-    assert.ok(validSnapshot(demo))
-    assert.equal(demo.squad.length, round === 1 ? 3 : 5)
-    assert.equal(demo.squad.reduce((n, u) => n + u.level, 0), round === 1 ? 3 : Math.min(round + 4, 15))
-    assert.deepEqual(demoSquad({...run, rolls:8}), demo)
+test('a demo squad grows with the round, lines up and stays fixed on reroll', () => {
+  const fielded = new Set<string>()
+  const carried = new Set<string>()
+  const strength: number[] = []
+  for (let round=1;round<=14;round++) {
+    let total = 0
+    // Sixteen consecutive seeds meet all sixteen demo players in a round.
+    for (let seed=0;seed<16;seed++) {
+      const run = { ...newRun(seed), round }
+      const demo = demoSquad(run)
+      assert.equal(demo.round, round)
+      assert.equal(demo.source, 'demo')
+      assert.ok(validSnapshot(demo), `seed ${seed} round ${round}`)
+      // Three offers a shop: a second-round squad may merge rather than fill.
+      assert.ok(round === 1 ? demo.squad.length === 3 : demo.squad.length >= Math.min(5, round + 1), `seed ${seed} round ${round}`)
+      // The first card of a new tier joins the round its tier opens.
+      const opened = OPENS.indexOf(round) + 1
+      if (opened) assert.ok(demo.squad.some(u => cards[u.id].tier === opened), `seed ${seed} round ${round}`)
+      for (const u of demo.squad) {
+        fielded.add(u.id)
+        if (u.gear) carried.add(u.gear)
+        total += u.attack + u.health
+      }
+      assert.deepEqual(demoSquad({...run, rolls:8}), demo)
+      const places = demo.squad.map(u => station[cards[u.id].skill.kind])
+      if (!['mentor', 'train'].includes(cards[demo.squad.at(-1)!.id].skill.kind))
+        assert.deepEqual(places, places.toSorted((a, b) => a - b))
+    }
+    strength.push(total)
   }
+  assert.deepEqual(strength, strength.toSorted((a, b) => a - b), 'The sixteen squads are stronger every round')
+  assert.equal(new Set(strength).size, strength.length)
+  assert.equal(fielded.size, ids.length, 'Between them the demo players field every card')
+  assert.deepEqual([...carried].sort(), itemIds.filter(id => items[id].gear).sort(), 'and carry every piece of gear')
 })

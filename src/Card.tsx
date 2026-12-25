@@ -1,4 +1,4 @@
-import { roster, skillText, type Unit, type UnitId } from './units.ts'
+import { cards, items, numeral, roster, skillText, tierLabel, XP, type ItemId, type Unit, type UnitId } from './units.ts'
 import { Icon } from './Icons.tsx'
 import { PRICE } from './game.ts'
 import { asset } from './assets.ts'
@@ -69,8 +69,12 @@ export function Portrait({ id, framed }: { id: UnitId; framed?: boolean }) {
 }
 
 export function Card({ unit }: { unit: Unit }) {
-  const { id, attack, health, level } = unit
+  const { id, attack, health, level, xp, gear } = unit
   const name = roster[id].name
+  const tier = cards[id].tier
+  // Copies merged since the last level, out of those the next level takes.
+  const need = level < XP.length ? XP[level] - XP[level - 1] : 0
+  const have = xp - XP[level - 1]
   return <span className="unit-card">
     <span className="portrait">
       <Portrait id={id} framed/>
@@ -81,9 +85,21 @@ export function Card({ unit }: { unit: Unit }) {
       <span><Icon name="sword"/>{attack}</span>
       <span><Icon name="heart"/>{Math.max(health, 0)}</span>
     </span>
-    <span className={'rank rank-' + level} aria-label={level + ' stars'}>
+    <span className={'rank rank-' + level} aria-label={level === 1 ? '1 star' : level + ' stars'}>
       {Array.from({ length: level }, (_, i) => <Icon key={i} name="star"/>)}
     </span>
+    {have > 0 && <span className="pips" aria-label={`${have} of ${need} copies to the next star`}>
+      {Array.from({ length: need }, (_, i) => <i key={i} className={i < have ? 'on' : ''}/>)}
+    </span>}
+    {gear && <span className="gear" aria-label={'Carrying ' + items[gear].name}><Icon name={gear}/></span>}
+    {tier > 1 && <span className="tier" aria-label={tierLabel(tier)}>{numeral(tier)}</span>}
+  </span>
+}
+
+export function ItemTile({ id }: { id: ItemId }) {
+  return <span className="item-tile">
+    <Icon name={id}/>
+    <span className="item-name">{items[id].name}</span>
   </span>
 }
 
@@ -92,15 +108,27 @@ export function Cost({ amount = PRICE }: { amount?: number }) {
 }
 
 export function Details({ unit }: { unit: Unit }) {
+  const gear = unit.gear && items[unit.gear]
   return <>
-    <div className="family">{roster[unit.id].family} <span>·</span> Level {unit.level}</div>
+    <div className="family">{roster[unit.id].family} <span>·</span> {tierLabel(cards[unit.id].tier)} <span>·</span> Level {unit.level}</div>
     <h3>{roster[unit.id].name}</h3>
     <p>{skillText(unit)}</p>
+    {gear && <p className="carried"><Icon name={unit.gear!}/><span><b>{gear.name}.</b> {gear.text}</span></p>}
   </>
 }
 
-export function Slot({ shop = false }: { shop?: boolean }) {
-  return <span className={'vacancy' + (shop ? ' sold' : '')}>
-    {shop ? <span className="sold-label">Sold</span> : <Icon name="plus"/>}
+export function ItemDetails({ id }: { id: ItemId }) {
+  const { name, tier, text, gear } = items[id]
+  return <>
+    <div className="family">{gear ? 'Gear' : 'Supplies'} <span>·</span> {tierLabel(tier)}</div>
+    <h3>{name}</h3>
+    <p>{text}</p>
+  </>
+}
+
+export function Slot({ shop = false, opens }: { shop?: boolean; opens?: number }) {
+  return <span className={'vacancy' + (shop ? ' sold' : '') + (opens ? ' locked' : '')}>
+    {opens ? <><Icon name="lock"/><span className="sold-label">Round {opens}</span></>
+      : shop ? <span className="sold-label">Sold</span> : <Icon name="plus"/>}
   </span>
 }

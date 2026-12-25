@@ -108,6 +108,14 @@
   background: linear-gradient(90deg, #06163487 0 1px, transparent 1px);
   background-size: inherit;
 }
+/* Point at a unit, or tap it, to read what it does. */
+.marker { cursor: help; }
+.marker .tip { top: calc(100% + 10px); left: 0; transform: none; text-shadow: none; }
+.side-1 .tip { left: auto; right: 0; }
+.marker .tip::before { left: 1.6em; }
+.side-1 .tip::before { left: auto; right: 1.6em; }
+.marker:hover { z-index: 5; }
+.marker:hover .tip { display: block; animation: reveal .14s .2s backwards; }
 .marker.leading { font-size: min(1.24vw, calc(var(--slot-width) * .15), 2.5dvh, 36px); }
 .leading .tag { background-color: #ffe596; }
 .change {
@@ -211,7 +219,15 @@
   .playbyplay small { font-size: 2.2dvh; }
 }
 @media (max-width: 930px) {
-  .marker, .marker.leading { font-size: min(2.42vw, calc(var(--slot-width) * .31), 3.1dvh); }
+  .marker, /* Point at a unit, or tap it, to read what it does. */
+.marker { cursor: help; }
+.marker .tip { top: calc(100% + 10px); left: 0; transform: none; text-shadow: none; }
+.side-1 .tip { left: auto; right: 0; }
+.marker .tip::before { left: 1.6em; }
+.side-1 .tip::before { left: auto; right: 1.6em; }
+.marker:hover { z-index: 5; }
+.marker:hover .tip { display: block; animation: reveal .14s .2s backwards; }
+.marker.leading { font-size: min(2.42vw, calc(var(--slot-width) * .31), 3.1dvh); }
   .tag {
     flex-direction: column;
     gap: .18em;

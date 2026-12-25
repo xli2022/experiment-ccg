@@ -226,6 +226,8 @@ h2 {
   clip-path: polygon(0 48%, 45% 0, 39% 34%, 100% 37%, 98% 62%, 40% 66%, 45% 100%);
 }
 .front::before { transform: scaleX(-1); }
+.forecast { right: .1em; color: var(--gold); }
+.forecast::before { display: none; }
 .lineup { display: grid; grid-template-columns: repeat(5, var(--card)); gap: var(--gap); }
 .shop-row .lineup { padding-bottom: calc(32 * var(--u)); }
 .controls {

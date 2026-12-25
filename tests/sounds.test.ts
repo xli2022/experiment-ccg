@@ -60,10 +60,12 @@ test('the deployed Sentry fires the fixed weapon and uses the original Sentry de
 })
 
 test('a volley launches once per weapon and simultaneous defeats play both deaths', () => {
-  const targets = [makeUnit('IceMage'), makeUnit('Archer')]
-  const cues = events([makeUnit('Boomwalker')], targets)
+  // One health each: the Archer's shot fells the Firespout, whose blast answers both.
+  const frail = (unit: Unit) => ({ ...unit, health: 1 })
+  const targets = [makeUnit('IceMage'), makeUnit('Archer', 2)].map(frail)
+  const cues = events([frail(makeUnit('Firespout', 3))], targets)
   assert.deepEqual(cues[2].start, ['archer_attack.mp3'])
-  assert.ok(cues[2].impact.includes('boomwalker_die.mp3'))
+  assert.ok(cues[2].impact.includes('firespout_die.mp3'))
   assert.deepEqual(cues[3].impact, ['ice_mage_die.mp3','archer_die.mp3'])
   const volley = events([makeUnit('FireDragon')], [makeUnit('Zombie'), makeUnit('Footman')])
   assert.equal(volley[1].start.filter(f => f === 'fire_dragon_attack.mp3').length, 1)
