@@ -3,6 +3,7 @@ import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import sharp from 'sharp'
+import { hadesUnitId } from '../src/unit-ids.ts'
 import { polishModel } from './sculpt.ts'
 
 interface BasisFile {
@@ -88,7 +89,8 @@ export async function syncModels(root: string, ranged: Map<string, boolean>) {
   const profiles: Record<string, object> = {}
   // Sentry deploys into its stationary turret rig to fire.
   for (const [id, shoots] of new Map([...ranged, ['SentryFixed', true] as const])) {
-    const folder = join(source, id)
+    const sourceId = hadesUnitId(id)
+    const folder = join(source, sourceId)
     const unit = read(join(folder, 'unit.json'))
     const entities: PrefabNode[] = read(join(folder, 'prefab.json')).Entities
     const transform = entities.find(e => e.MeshComponent)!.TransformComponent
@@ -107,7 +109,7 @@ export async function syncModels(root: string, ranged: Map<string, boolean>) {
       profiles[id] = { ...existing[id], ...stats }
       continue
     }
-    const glb = readFileSync(join(folder, id + '.glb'))
+    const glb = readFileSync(join(folder, sourceId + '.glb'))
     const motions = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12))).animations
     const names = new Set(motions.map((anim: { name: string }) => anim.name))
     const take = (motion: Motion, loop = false) => {

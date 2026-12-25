@@ -26,7 +26,7 @@
     "die": "die",
     "strike": 0.28947368784294236,
     "special": null,
-    "stride": 1.522950060516596
+    "stride": 1.6752450665682554
   },
   "Archer": {
     "source": "dw",
@@ -738,7 +738,7 @@
     "special": null,
     "stride": 0.4998
   },
-  "ShadowWolf": {
+  "Wolf": {
     "source": "dw",
     "scale": 1,
     "turn": true,
@@ -912,7 +912,7 @@
     "special": null,
     "stride": 0.5350400279045106
   },
-  "SlimeGiant": {
+  "Slime": {
     "source": "dw",
     "scale": 1,
     "turn": true,

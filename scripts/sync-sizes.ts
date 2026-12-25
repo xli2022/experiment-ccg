@@ -5,6 +5,7 @@ import * as T from 'three'
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import { load, sample } from './sample-model.ts'
 import { lens, lineupYaw } from '../src/scene/view.ts'
+import { hadesUnitId } from '../src/unit-ids.ts'
 import profiles from '../src/rigs.json' with { type: 'json' }
 
 const root = resolve(process.argv[2] ?? '../../hades', 'native/assets/battle/units')
@@ -69,7 +70,8 @@ function reference(model: GLTF, motion: Motion) {
 }
 
 for (const [id, profile] of Object.entries(profiles)) {
-  const folder = join(root, id)
+  const sourceId = hadesUnitId(id)
+  const folder = join(root, sourceId)
   const unit = read(join(folder, 'unit.json'))
   const entities: { MeshComponent?: object; TagComponent: { Tag: string }; TransformComponent: {
     Scale: number[]; Rotation: number[]; Position: number[]
@@ -82,7 +84,7 @@ for (const [id, profile] of Object.entries(profiles)) {
     profile.scale = model.Scale[0]
     continue
   }
-  const original = await load(readFileSync(join(folder, id+'.glb')))
+  const original = await load(readFileSync(join(folder, sourceId+'.glb')))
   original.scene.scale.setScalar(model.Scale[0])
   original.scene.rotation.y = Math.abs(model.Rotation[0]) > 3 ? Math.PI : 0
   const dw = await load(gunzipSync(readFileSync(join('public/models', id+'.glb.gz'))))

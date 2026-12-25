@@ -29,7 +29,7 @@ const framing: Partial<Record<UnitId, [width: number, shiftX: number, shiftY: nu
   IceGolem: [103, -1, 0],
 
   Alligator: [120, -1, 3],
-  ShadowWolf: [105, -2, 1],
+  Wolf: [105, -2, 1],
   Infector: [108, 1, 1],
   Mushroom: [109, 0, 2],
   Toad: [114, 0, 2],
@@ -51,7 +51,7 @@ const framing: Partial<Record<UnitId, [width: number, shiftX: number, shiftY: nu
 const mirrored = new Set<UnitId>([
   'Footman', 'IceMage', 'Blunderbuss', 'Knight', 'FireMage',
   'Burstbot', 'Slicebot', 'Sentry', 'Arclight', 'Piercebot', 'DarkGolem',
-  'Alligator', 'ShadowWolf', 'Mushroom', 'Toad', 'SlimeGiant', 'FireDragon',
+  'Alligator', 'Wolf', 'Mushroom', 'Toad', 'Slime', 'FireDragon',
   'Zombie', 'Succubus', 'Reaper', 'DeathKnight',
 ])
 

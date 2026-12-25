@@ -435,10 +435,11 @@ test('ranged attack sockets resolve close to the animated units at release', asy
 })
 
 test('DW flyers carry their full hover, dive and landing in the GLB', async () => {
-  // Mean clearance of the lowest visible point in idle and move. The
-  // griffin's wing tips can swing below its paws.
+  // Mean clearance of the whole silhouette at eight phases of each loop.
+  // Both the griffin and the shorter-legged dragons can dip a wing below
+  // their paws. DW measures the dragons' claw clearance separately.
   const hover = { GriffinRider: [1.426, 1.320], DragonPup: [1.242, 1.203],
-    FireDragon: [1.572, 1.611], IceDragon: [1.572, 1.611] }
+    FireDragon: [1.567, 1.613], IceDragon: [1.572, 1.597] }
   for (const id of Object.keys(hover) as (keyof typeof hover)[]) {
     const glb = await loadModel(id)
     const rig = new Rig(id, glb, null)

@@ -156,11 +156,11 @@ test('cards with shop abilities act when recruited, leveled up or sold', () => {
   assert.deepEqual(stats(pup)[1], base('Footman', 3))
   assert.match(skillText(pup.squad[0]!), /no level left/)
 
-  // Shadow Wolf grows with every other Monster recruited.
-  const wolf = recruit(recruit(scene(['ShadowWolf'], ['Alligator', 'Footman']), 0), 1)
-  assert.deepEqual(stats(wolf)[0], base('ShadowWolf', 1))
-  const self = recruit(scene(['ShadowWolf'], ['ShadowWolf']), 0)
-  assert.deepEqual(stats(self)[0], base('ShadowWolf', 1))
+  // Wolf grows with every other Monster recruited.
+  const wolf = recruit(recruit(scene(['Wolf'], ['Alligator', 'Footman']), 0), 1)
+  assert.deepEqual(stats(wolf)[0], base('Wolf', 1))
+  const self = recruit(scene(['Wolf'], ['Wolf']), 0)
+  assert.deepEqual(stats(self)[0], base('Wolf', 1))
 
   // Burstbot leaves health behind and the Reaper feeds on every sale.
   const sold = sell(scene(['Burstbot', 'Footman', 'Reaper']), 0, notes)

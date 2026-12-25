@@ -9,7 +9,7 @@ type Voice = { ready: Clip; attack: Clip; hit: Clip | null; die: Clip }
 // the shop and on the battlefield so each card has a consistent voice.
 export const voices: Record<UnitId, Voice> = {
   Zombie: sounds.Footman, BoneArcher: sounds.Archer, Succubus: sounds.Valkyrie,
-  FallenMage: sounds.DarkMage, Soulfire: sounds.FireMage, Reaper: sounds.ShadowWolf,
+  FallenMage: sounds.DarkMage, Soulfire: sounds.FireMage, Reaper: sounds.Wolf,
   Necromancer: sounds.DarkMage, DeathKnight: sounds.Knight, Banshee: sounds.IceMage,
   Sphinx: sounds.GriffinRider, SkeletalDragon: sounds.FireDragon, FrostLich: sounds.IceMage,
   ...sounds,

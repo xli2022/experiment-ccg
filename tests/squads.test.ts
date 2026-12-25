@@ -1,21 +1,39 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { battleFor, newRun, OPENS, recruit, swap } from '../src/game.ts'
+import { battleFor, newRun, OPENS, recruit, swap, validSave } from '../src/game.ts'
+import { hadesUnitId, reviveUnitId } from '../src/unit-ids.ts'
 import { formation } from '../src/scene/view.ts'
 import { cards, ids, itemIds, items, makeUnit } from '../src/units.ts'
 import { demoSquad, recordSquad, station, validSnapshot } from '../src/squads.ts'
+
+test('renamed units retain saved offers, upgrades, opponents and Hades sources', () => {
+  const run = { ...newRun(52), round: 7,
+    shop: [{ id: 'SlimeGiant' }, null, { id: 'ShadowWolf' }, null], items: [null, null],
+    squad: [{ ...makeUnit('Wolf', 2), id: 'ShadowWolf' }, null, null, null, null],
+  }
+  const opponent = { round: 7, squad: [{ ...makeUnit('Slime'), id: 'SlimeGiant' }] }
+  const save = JSON.parse(JSON.stringify({ run, phase: 'battle', opponent }), reviveUnitId)
+  assert.ok(validSave(save))
+  assert.ok(validSnapshot(save.opponent))
+  assert.deepEqual(save.run.shop, [{ id: 'Slime' }, null, { id: 'Wolf' }, null])
+  assert.deepEqual(save.run.squad[0], makeUnit('Wolf', 2))
+  assert.deepEqual(save.opponent.squad, [makeUnit('Slime')])
+  assert.equal(hadesUnitId('Slime'), 'SlimeGiant')
+  assert.equal(hadesUnitId('Wolf'), 'ShadowWolf')
+  assert.equal(hadesUnitId('Toad'), 'Toad')
+})
 
 test('both sides follow the cards through gaps, pulls, defeats and copies', () => {
   const base = newRun(52)
   base.squad = [makeUnit('Footman'), makeUnit('Archer'), null, null, null]
   const me = swap(recruit(base, 1, 4), 1, 4)
   const opponent = newRun(10)
-  opponent.squad = [makeUnit('SlimeGiant'), null, makeUnit('Toad'), null, makeUnit('Cleric')]
+  opponent.squad = [makeUnit('Slime'), null, makeUnit('Toad'), null, makeUnit('Cleric')]
   const other = recordSquad(opponent)
   const { frames } = battleFor(me, other.squad)
   const names = (frame: number, team: number) => frames[frame].lines[team].map(u => u.id)
   assert.deepEqual(names(0,0), ['Footman','FireMage','Archer'])
-  assert.deepEqual(names(0,1), ['SlimeGiant','Toad','Cleric'])
+  assert.deepEqual(names(0,1), ['Slime','Toad','Cleric'])
   assert.deepEqual(names(1,0), ['Archer','Footman','FireMage'])
   assert.ok(frames.some(frame => frame.lines[1].some(u => u.echo)))
   const beats = formation(frames)

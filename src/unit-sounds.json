@@ -567,24 +567,24 @@
       "seconds": 1.768
     }
   },
-  "ShadowWolf": {
+  "Wolf": {
     "ready": {
-      "file": "shadow_wolf_ready.mp3",
+      "file": "wolf_ready.mp3",
       "volume": 1,
       "seconds": 1.153
     },
     "attack": {
-      "file": "shadow_wolf_attack.mp3",
+      "file": "wolf_attack.mp3",
       "volume": 0.1,
       "seconds": 0.993
     },
     "hit": {
-      "file": "shadow_wolf_hit.mp3",
+      "file": "wolf_hit.mp3",
       "volume": 0.3,
       "seconds": 0.51
     },
     "die": {
-      "file": "shadow_wolf_die.mp3",
+      "file": "wolf_die.mp3",
       "volume": 0.1,
       "seconds": 0.846
     }
@@ -699,24 +699,24 @@
       "seconds": 0.788
     }
   },
-  "SlimeGiant": {
+  "Slime": {
     "ready": {
-      "file": "slime_giant_ready.mp3",
+      "file": "slime_ready.mp3",
       "volume": 1,
       "seconds": 0.686
     },
     "attack": {
-      "file": "slime_giant_attack.mp3",
+      "file": "slime_attack.mp3",
       "volume": 0.1,
       "seconds": 0.695
     },
     "hit": {
-      "file": "slime_giant_hit.mp3",
+      "file": "slime_hit.mp3",
       "volume": 0.3,
       "seconds": 0.406
     },
     "die": {
-      "file": "slime_giant_die.mp3",
+      "file": "slime_die.mp3",
       "volume": 0.1,
       "seconds": 1.254
     }

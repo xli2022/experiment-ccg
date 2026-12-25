@@ -103,8 +103,8 @@
     "name": "Squirrel",
     "family": "Monster"
   },
-  "ShadowWolf": {
-    "name": "Shadow Wolf",
+  "Wolf": {
+    "name": "Wolf",
     "family": "Monster"
   },
   "DragonPup": {
@@ -127,8 +127,8 @@
     "name": "Spider",
     "family": "Monster"
   },
-  "SlimeGiant": {
-    "name": "Giant Slime",
+  "Slime": {
+    "name": "Slime",
     "family": "Monster"
   },
   "Treant": {

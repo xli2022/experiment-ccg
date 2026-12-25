@@ -1,5 +1,6 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
+import { currentUnitId, hadesUnitId } from '../src/unit-ids.ts'
 import { syncModels } from './sync-models.ts'
 
 // Offline import. The game only needs the checked-in result.
@@ -23,9 +24,11 @@ const ranged = new Map<string, boolean>()
 mkdirSync('public/audio', { recursive: true })
 for (const card of cards) {
   if (card.Rarity === 5) continue // Hero cards have their own rules in Hades.
-  const id = units.find(u => u.guid === card.Id)?.name
+  const source = units.find(u => u.guid === card.Id)?.name
+  if (!source) throw new Error('Unknown unit for ' + card.Name)
+  const id = currentUnitId(source)
   const family = card.Tags.map(tag => families.get(tag)).find(Boolean)
-  const name = labels[card.Name + '.Name']
+  const name = id === source ? labels[card.Name + '.Name'] : id
   if (!family || !id || !name || id in roster) throw new Error('Invalid card ' + card.Name)
   roster[id] = { name, family }
   ranged.set(id, !card.Tags.includes(7))
@@ -74,9 +77,10 @@ const effects: Record<string, Effect> = read('native/assets/battle/effects.json'
 const manifest: Record<string, { path: string; seconds: number }> = read('native/assets/sound/sounds.json')
 const byName = new Map(Object.values(effects).filter(e => e.kind === 'sfx').map(e => [e.name, e]))
 function clip(path: string, volume: number) {
-  const file = basename(path)
-  const entry = manifest[basename(file, '.mp3')]
+  const source = basename(path)
+  const entry = manifest[basename(source, '.mp3')]
   if (!entry || entry.path !== path) throw new Error('Missing Hades sound entry for ' + path)
+  const file = source.replace(/^shadow_wolf_/, 'wolf_').replace(/^slime_giant_/, 'slime_')
   copyFileSync(join(root, 'native/assets', path), join('public/audio', file))
   return { file, volume, seconds: entry.seconds }
 }
@@ -90,11 +94,12 @@ const unitSounds: Record<string, object> = {}
 for (const id of Object.keys(roster)) {
   // The shop uses the original unit's ready cue, even for the mobile Sentry.
   // Hades names the source WAV in unit.json and the exported MP3 in the manifest.
-  const { sounds } = read('native/assets/battle/units/' + id + '/unit.json')
+  const source = hadesUnitId(id)
+  const { sounds } = read('native/assets/battle/units/' + source + '/unit.json')
   const readyName = sounds?.ready && basename(sounds.ready, '.wav')
   const recording = readyName && manifest[readyName]
   if (readyName && !recording) throw new Error('Missing Hades ready sound for ' + id)
-  const actor = id === 'Sentry' ? 'SentryFixed' : id
+  const actor = id === 'Sentry' ? 'SentryFixed' : source
   const attack = effectClip(actor, 'Attack')
   const hit = effectClip(actor, 'Hit')
   const die = effectClip(actor, 'Death')

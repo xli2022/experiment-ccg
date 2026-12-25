@@ -18,11 +18,13 @@ The [taller paintings](portrait-prompts.md#taller-illustrations) extend the scen
 
 Each faction has six portraits facing left and six facing right. For nearly head-on poses, the weapon or gesture determines the direction. The [portrait component](../src/Card.tsx) mirrors selected illustrations and their horizontal crop offsets together. Each unit faces the same direction in the shop, squad and full gallery. The source files and battle models stay unchanged.
 
-[Compare the cards at the same width](portraits.jpg) for Archer, Piercebot, Reaper, Alligator and Banshee. Most faces sit near the upper third of the picture. Robots with overhead weapons have a lower eye line to leave room for both the weapon and the lens. The same [framing](../src/Card.tsx) follows a unit from the shop into the squad, including during dragging and inspection. The rank stars sit along the top edge, with attack, health and name on the paper below. Shine and frost fade toward the center to keep faces clear.
+[Compare earlier card crops at the same width](portraits.jpg) for Archer, Piercebot, Reaper, Alligator and Banshee. Most faces sit near the upper third of the picture. Robots with overhead weapons have a lower eye line to leave room for both the weapon and the lens. The same [framing](../src/Card.tsx) follows a unit from the shop into the squad, including during dragging and inspection. The rank stars sit along the top edge, with attack, health and name on the paper below. Shine and frost fade toward the center to keep faces clear.
 
 [Compare three crops for Boomwalker and Plasmodrone](zoom.jpg). The center column shows the current shop and squad framing. Both lenses stay prominent while the running legs and curved tail make the two machines easy to tell apart. The [browser checks](../tests/visuals.browser.ts) keep the key features of all 12 Robots in view and check that they fill at least 60% of the picture along one axis.
 
 Open a portrait in the guide to see the [complete picture](gallery.jpg) without the card crop, frame or badges. Use the arrows or swipe to browse. Escape closes the picture and returns focus to the card.
+
+The Human and Monster portraits follow the current DW rigs and equipped models. Wolf has ivory claws, Slime bites with a rippling, limbless body and Fire Dragon has a bare neck. Keep manufactured decorations off all Monster units.
 
 The [DW importer](../scripts/sync-dw.ts) copies the 48 paintings from the unit folders. The Hades import preserves these files. When adding a unit, place its illustration in `public/units/<UnitId>.webp` and check it at both shop and gallery sizes. Start with the full painting centered. If needed, set the width and horizontal and vertical offsets in `framing` as percentages of the picture area. Check the face and signature equipment with three stars and the frozen shop effect visible.
 
@@ -47,6 +49,8 @@ The [team rings](../src/scene/effects.ts) combine the contact shadow, coloured r
 The [Human and Monster lineup](battle.jpg) uses DW's complete animated scenes. The importer keeps the skeleton, weights, tangents, vertex colours and animation samples. It packs the embedded images as WebP, with a maximum side of 1024 pixels for colour and normal maps and 512 for metallic roughness. The [battle material](../src/scene/surface.ts) uses the metal and roughness maps to reflect a cool sky and warm sunlight. A blue or red edge light echoes the team's base ring. Unlit effects retain their own colours.
 
 ### Battle sizes
+
+The [DW lineup](lineup.png) compares all 24 equipped models in their opening poses at the same scale. Footman is 10% larger than in the previous set. Fire Dragon and Ice Dragon have shorter bodies, tails and legs. Their wingtips can dip below their claws in flight.
 
 The [size importer](../scripts/sync-sizes.ts) reads each Hades model's prefab scale. Robot and Undead models use that scale directly. For each DW replacement, the importer measures the silhouette of both models from each side of the desktop battle camera at 128 pixels per metre. It gives equal weight to idle and movement. A long spear or tail counts only where it fills pixels. The importer multiplies the DW rig’s current factor by the square root of the ratio of the two average areas to report a suggested factor. It leaves each DW unit at 1× in CCG.
 

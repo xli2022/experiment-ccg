@@ -17,18 +17,18 @@
   },
   "FireDragon": {
     "space": {
-      "front": 1.941,
-      "back": 1.69,
-      "top": 4.515
+      "front": 1.646,
+      "back": 1.345,
+      "top": 4.148
     },
-    "focus": 2.661
+    "focus": 2.548
   },
   "IceDragon": {
     "space": {
-      "front": 2.399,
-      "back": 1.776,
-      "top": 4.185
+      "front": 2.062,
+      "back": 1.424,
+      "top": 3.867
     },
-    "focus": 2.848
+    "focus": 2.693
   }
 }

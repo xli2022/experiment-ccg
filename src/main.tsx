@@ -9,6 +9,7 @@ import { findOpponent } from './matchmaking.ts'
 import { readStored, writeStored } from './storage.ts'
 import { opponentName, validSnapshot, type GameSave } from './squads.ts'
 import { battleFor, GOAL, GROWS, LIVES, newRun, nextRound, OPENS, score, shopMove, validSave, type Run } from './game.ts'
+import { reviveUnitId } from './unit-ids.ts'
 import { tierLabel } from './units.ts'
 import { sound } from './audio.ts'
 import { useMusic } from './music.ts'
@@ -26,7 +27,7 @@ const seed = () => Math.floor(Math.random() * 2 ** 32)
 
 function load(): GameSave {
   try {
-    const save = JSON.parse(readStored('run.v1') ?? 'null')
+    const save = JSON.parse(readStored('run.v1') ?? 'null', reviveUnitId)
     // Older saves could hold individual offers. Keep every saved offer by freezing the shop.
     const run = save?.run
     if (run && !('shopFrozen' in run)) {

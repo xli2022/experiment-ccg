@@ -1,5 +1,7 @@
 # Rumble Row card illustration prompts
 
+This archive uses the current names Wolf and Slime. The [current portraits](cards.jpg) reflect the latest DW rigs. Earlier prompts below describe superseded designs, including the crown and fist on Slime and the collar on Fire Dragon.
+
 The built-in ImageGen tool produced the card paintings. The first 12 sheets used four regular Hades portraits each in roster order, arranged in two rows from left to right. The portraits came from `web/public/ui/cards/<UnitId>.webp` in Hades. The following passes refined [foreground and background](#foreground-and-background), extended the paintings for [taller cards](#taller-illustrations) and adjusted [character scale and framing](#consistent-framing).
 
 For each sheet, combine the common direction and that sheet’s directions. For sheets 2–12, also append the style direction and supply sheet 1 as the second reference. The Banshee edit replaces the first cell of sheet 12.
@@ -100,7 +102,7 @@ Plasmodrone · Piercebot · Dark Golem · Ice Golem
 
 ## Sheet 7 · Monster
 
-Alligator · Squirrel · Shadow Wolf · Dragon Pup
+Alligator · Squirrel · Wolf · Dragon Pup
 
 > Preserve the vivid silhouette and personality of these magical wild beasts.
 >
@@ -108,7 +110,7 @@ Alligator · Squirrel · Shadow Wolf · Dragon Pup
 >
 > Upper right: Squirrel. Fierce, clever chestnut flying squirrel with white cheek tufts, brilliant cobalt bandit mask marking, cobalt ear tufts, sharp amber eyes, single buck tooth, huge russet tail. Lunging from a branch, hurling a single oversize golden acorn toward viewer in foreshortening, golden autumn leaves whirling against a pale azure sky.
 >
-> Lower left: Shadow Wolf. Ferocious saber-toothed wolf, swept midnight blue mane with electric blue highlights, magenta inner ears, glowing orange eyes, grey facial markings, two long ivory canines exposed. Lunging out of shadow, a forepaw reaching toward viewer, a few blue-violet lightning streaks in the fur. Powerful graphic full moon, indigo pine forest.
+> Lower left: Wolf. Ferocious saber-toothed wolf, swept midnight blue mane with electric blue highlights, magenta inner ears, glowing orange eyes, grey facial markings, two long ivory canines exposed. Lunging out of shadow, a forepaw reaching toward viewer, a few blue-violet lightning streaks in the fur. Powerful graphic full moon, indigo pine forest.
 >
 > Lower right: Dragon Pup. Feisty confident little cobalt dragon with sparkling crystal-blue crest and crystalline ears, two small ochre yellow bat wings, tan lower jaw and belly. Bursting out of the broken speckled jade eggshell around its waist, flying through gold-edged turquoise clouds, golden light behind, dynamic little claw in foreground. Cheeky expression. Keep the original proportions.
 
@@ -128,9 +130,9 @@ Infector · Mushroom · Toad · Spider
 
 ## Sheet 9 · Monster
 
-Giant Slime · Treant · Fire Dragon · Ice Dragon
+Slime · Treant · Fire Dragon · Ice Dragon
 
-> Upper left: Giant Slime. Enormous brightly translucent luminous turquoise jelly wave monster, churning droplets and bubbles. Single small angular broken gold crown-like eye mask on top with two bright cyan glowing eyes, its huge dark open mouth beneath with an expressive curling lower lip. Make face prominent and clear. One massive liquid fist sweeps forward from below. Rearing up and roaring against mossy ruined aqueduct lit with gold sunbeams.
+> Upper left: Slime. Enormous brightly translucent luminous turquoise jelly wave monster, churning droplets and bubbles. Single small angular broken gold crown-like eye mask on top with two bright cyan glowing eyes, its huge dark open mouth beneath with an expressive curling lower lip. Make face prominent and clear. One massive liquid fist sweeps forward from below. Rearing up and roaring against mossy ruined aqueduct lit with gold sunbeams.
 >
 > Upper right: Treant. Ancient bulky tree giant leans in, carved wooden armored mask face with illuminated electric-blue slits for eyes and smiling mouth, angular wooden beard, huge blue crystal on forehead and a mane of bright yellow-orange maple leaves, branching wooden claws. Action shot with one reaching claw and whirling golden leaves against a deep teal forest.
 >
@@ -292,13 +294,13 @@ Plasmodrone · Piercebot · Dark Golem · Ice Golem
 
 ### Sheet 20 · Monster
 
-Alligator · Squirrel · Shadow Wolf · Dragon Pup
+Alligator · Squirrel · Wolf · Dragon Pup
 
 > Upper left: Alligator. A glowing teal crocodilian with back spikes rising out of rushing water. Large snapping dynamic jaws and a cunning expression, electric lime glow. Make the bright gold eye and large fangs the focus against a simplified deep teal jungle, a shaft of sunlight. Keep the whole snout.
 >
 > Upper right: Squirrel. Intensify the mischievous energy. Bigger face with fierce but playful grin, big cobalt mask marking against rich chestnut fur, bright golden hazel eyes. Huge golden acorn thrust forward just left of the face, expressive spiky tail in a sweeping arc. Blue sky and a few drifting warm leaves in soft focus.
 >
-> Lower left: Shadow Wolf. A powerful midnight blue saber-toothed wolf with a fierce smouldering orange eye. Keep the large curved ivory fangs and dark blue mane in the brightest silvery lunar rim light as he pounces at us, forepaw in foreground. Light lavender sky with cool moon behind, soft focus.
+> Lower left: Wolf. A powerful midnight blue saber-toothed wolf with a fierce smouldering orange eye. Keep the large curved ivory fangs and dark blue mane in the brightest silvery lunar rim light as he pounces at us, forepaw in foreground. Light lavender sky with cool moon behind, soft focus.
 >
 > Lower right: Dragon Pup. Feisty blue dragon hatchling with shining ice crystal crest, blue eyes and gold webbed wings. Brighten the face, make it prominent and emphasize its smirk. One claw reaching toward us, fragments of its broken jade eggshell around the base, pale golden backlight separating blue from a defocused warm sunrise.
 
@@ -340,9 +342,9 @@ Banshee · Sphinx · Skeletal Dragon · Frost Lich
 
 ### Sheet 24 · Monster and Undead
 
-Giant Slime · Treant · Necromancer · Death Knight
+Slime · Treant · Necromancer · Death Knight
 
-> Upper left: Slime Giant. Roaring enormous translucent teal and emerald monster made of glossy liquid slime. Big angular broken stone crown forms its angry brows over brilliant cyan eyes. A huge curved lower jaw and one wet fist punching through the waves towards the viewer. Pale yellow sun gleams through distant, hazy ruined arches. Keep expressive eyes and face clear and centered.
+> Upper left: Slime. Roaring enormous translucent teal and emerald monster made of glossy liquid slime. Big angular broken stone crown forms its angry brows over brilliant cyan eyes. A huge curved lower jaw and one wet fist punching through the waves towards the viewer. Pale yellow sun gleams through distant, hazy ruined arches. Keep expressive eyes and face clear and centered.
 >
 > Upper right: Treant. Mighty tree spirit with huge golden orange maple leaf mane, face carved of wood, a sly smile, luminous blue eyes and a faceted blue crystal set into his brow. Let his expressive face dominate and emphasize the material of warm polished wood with its angular bevels. Twisting wooden claw-like hand reaching out below on left. Dark teal forest softly blurred behind.
 >
@@ -434,13 +436,13 @@ Each input sheet uses the four finished paintings from the corresponding sheet a
 >
 > Lower right: complete Ice Golem's shoulder tanks and show more of the ice blasting out of the freezing gauntlet. Large crystals.
 
-### Height 20 · Alligator, Squirrel, ShadowWolf, DragonPup
+### Height 20 · Alligator, Squirrel, Wolf, DragonPup
 
 > Upper left: continue Alligator's blue dorsal spikes above and reveal more of its emerald-scaled foreleg crashing through the waves below. Keep the fierce open jaws large and clear.
 >
 > Upper right: complete Squirrel's spiky ears, arcing bushy tail, leaping paws and enormous thrown golden acorn.
 >
-> Lower left: extend Shadow Wolf's windswept spiky mane, two saber teeth and powerful forepaws pouncing out of cool violet mist.
+> Lower left: extend Wolf's windswept spiky mane, two saber teeth and powerful forepaws pouncing out of cool violet mist.
 >
 > Lower right: reveal the tips of Dragon Pup's bright crystal crest and gold wings, and more of its broken jade shell below. Keep the same feisty expression.
 
@@ -474,9 +476,9 @@ Each input sheet uses the four finished paintings from the corresponding sheet a
 >
 > Lower right: complete Frost Lich's three ice horns and extend the high collar, jeweled chest armor, purple cloak and wrist beneath the orb of cold magic.
 
-### Height 24 · SlimeGiant, Treant, Necromancer, DeathKnight
+### Height 24 · Slime, Treant, Necromancer, DeathKnight
 
-> Upper left: complete Giant Slime's broken stone helm above and reveal the fist and liquid body surging forward through translucent turquoise splashes below.
+> Upper left: complete Slime's broken stone helm above and reveal the fist and liquid body surging forward through translucent turquoise splashes below.
 >
 > Upper right: complete Treant's golden canopy and the broad wooden forearm and claw beneath, with a few crisp leaves whipping past.
 >
@@ -486,7 +488,7 @@ Each input sheet uses the four finished paintings from the corresponding sheet a
 
 ## Consistent framing
 
-Arrange the taller paintings for each group in two rows, left to right. Combine this shared direction with the instructions for the group. Giant Slime and Treant kept their earlier tall paintings after comparison. Burstbot uses the separate edit below. The [card component](../src/Card.tsx) adjusts the framing of individual illustrations at display time, so the gallery retains every edge of the artwork.
+Arrange the taller paintings for each group in two rows, left to right. Combine this shared direction with the instructions for the group. Slime and Treant kept their earlier tall paintings after comparison. Burstbot uses the separate edit below. The [card component](../src/Card.tsx) adjusts the framing of individual illustrations at display time, so the gallery retains every edge of the artwork.
 
 > Use case: identity-preserve. Our existing game art atlas is image 1, the edit target. Adjust camera distance and composition for a matching set. Preserve the 8:9 portrait aspect ratio, the hard cuts exactly at 50% horizontally and vertically, 2x2 full-bleed adjacent paintings edge to edge. No lines, dividers, text, frames, symbols or UI. Retain these exact four characters in the same positions, same expressions and proper poses, designs, equipment and lighting. Keep the same top-quality stylized painterly brushwork, sculptural shapes, dramatic edge light and rich colors. Crisp eyes, strong separation from soft hazy backgrounds. Avoid busy small details.
 >
@@ -540,11 +542,11 @@ Arrange the taller paintings for each group in two rows, left to right. Combine 
 >
 > Lower right: Frost Lich. His grinning face is too high, place the skull lower with space above his three blue ice horns, slightly closer with a menacing expression, an orb of frost magic in his hand and a striking purple high collar.
 
-### SlimeGiant, Treant, FireDragon, IceDragon
+### Slime, Treant, FireDragon, IceDragon
 
 > The two huge elementals and two huge dragons are at slightly different heights. Keep the exact same designs, poses and all details that distinguish them. Give each a strong readable silhouette, head dominating the upper half, a little MORE SPACE above each head, eye lines matching at the upper third line. Emphasize the vivid color contrast of each head against the soft background.
 >
-> Upper left: Giant Slime, a roaring monster of emerald liquid with crown of stone, brilliant cyan eyes and a huge glowing fist punching toward us. Shift the stone brow just slightly lower.
+> Upper left: Slime, a roaring monster of emerald liquid with crown of stone, brilliant cyan eyes and a huge glowing fist punching toward us. Shift the stone brow just slightly lower.
 >
 > Upper right: Treant. Retain the grinning carved wooden face, cyan eyes and forehead crystal, bright golden maple leaves and reaching wooden claw hand, with a little more air above the golden mane.
 >

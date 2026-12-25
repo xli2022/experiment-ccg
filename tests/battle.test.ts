@@ -37,7 +37,7 @@ test('a lethal pull resolves before opening buffs and shots on either side', () 
 })
 
 test('copies from simultaneous pulls can receive buffs but have no abilities', () => {
-  const team = [makeUnit('Toad', 2), ...line('Treant', 'SlimeGiant')]
+  const team = [makeUnit('Toad', 2), ...line('Treant', 'Slime')]
   const { frames, outcome } = fight(team, team)
   assert.equal(outcome, 'draw')
   assert.equal(frames[1].strikes.length, 2)
@@ -133,7 +133,7 @@ test('retaliation and growth are simultaneous for both squads', () => {
 })
 
 test('battle copies have no ability, cannot exceed five slots and never recursively revive', () => {
-  const team = line('SlimeGiant', 'Archer', 'Zombie', 'Cleric', 'Treant')
+  const team = line('Slime', 'Archer', 'Zombie', 'Cleric', 'Treant')
   const result = fight(team, [makeUnit('Slicebot', 3)])
   assert.ok(result.frames.some(f => f.lines[0].some(u => u.echo)))
   assert.ok(result.frames.every(f => f.lines.every(row => row.length <= 5)))
