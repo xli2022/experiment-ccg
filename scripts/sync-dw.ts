@@ -3,6 +3,8 @@ import { join, resolve } from 'node:path'
 import { gunzipSync, gzipSync } from 'three/addons/libs/fflate.module.js'
 import { GLB_BUFFER, NodeIO, type GLTF } from '@gltf-transform/core'
 import sharp from 'sharp'
+import { Box3 } from 'three'
+import { load, sample } from './sample-model.ts'
 import roster from '../src/roster.json' with { type: 'json' }
 import profiles from '../src/rigs.json' with { type: 'json' }
 
@@ -61,6 +63,27 @@ async function pack(doc: GLTF.IGLTF, bin: Uint8Array) {
   return packed
 }
 
+// DW supplies the complete flight path. The camera needs only the bounds
+// of the live poses and the height to aim at on the opening frame.
+async function flightBounds(packed: Uint8Array) {
+  const glb = await load(gunzipSync(packed))
+  glb.scene.rotation.y = Math.PI
+  const bounds = new Box3()
+  let focus = 0
+  for (const clip of glb.animations) {
+    if (clip.name === 'die') continue
+    const rate = clip.name === 'attack' ? 120 : 60
+    sample(glb, clip, Math.round(clip.duration * rate), () => {
+      bounds.expandByObject(glb.scene, true)
+      if (!focus) focus = (bounds.min.y + bounds.max.y) / 2
+    })
+  }
+  const up = (n: number) => Math.ceil(n * 1000) / 1000
+  const space = { front: up(-bounds.min.z), back: up(bounds.max.z), top: up(bounds.max.y) }
+  return { space, focus: up(focus) }
+}
+
+const flight: Record<string, Awaited<ReturnType<typeof flightBounds>>> = {}
 const rigs: Record<string, object> = { ...profiles }
 let models = 0
 for (const id of Object.keys(roster) as (keyof typeof roster)[]) {
@@ -82,18 +105,18 @@ for (const id of Object.keys(roster) as (keyof typeof roster)[]) {
   const { sizeScales, takeDamageScale, radius, ranged } = profiles[id]
   if (!(strike > 0 && strike < 1) || ranged !== (attack.extras?.release !== undefined))
     throw new Error('Unexpected attack cue on ' + id)
-  // Keep the Hades silhouette calibration across texture or animation
-  // refreshes. Only a first-time DW import starts at the file's own scale.
-  const previous = profiles[id]
-  const scale = 'source' in previous && previous.source === 'dw' ? previous.scale : 1
+  const baked = json.asset.extras?.battleScale
+  if (!(typeof baked === 'number' && baked > 0)) throw new Error('Missing DW battle scale on ' + id)
   rigs[id] = {
-    source: 'dw', scale, turn: true, sizeScales, takeDamageScale, radius,
+    source: 'dw', scale: 1, turn: true, sizeScales, takeDamageScale, radius,
     altitude: 0, lift: 0, ranged, idle: 'idle', move: 'move', attack: 'attack', die: 'die',
     strike, special: null, stride: move.extras?.speed ? Number(move.extras.speed) * duration(move) : null,
   }
   const output = await pack(json, resources[GLB_BUFFER])
+  if (move.extras?.speed === undefined) flight[id] = await flightBounds(output)
   writeFileSync(join('public/models', id + '.glb.gz'), output)
   models++
 }
 writeFileSync('src/rigs.json', JSON.stringify(rigs, null, 2) + '\n')
+writeFileSync('src/flight.json', JSON.stringify(flight, null, 2) + '\n')
 console.log('Imported', Object.keys(roster).length, 'portraits and', models, 'animated DW models.')

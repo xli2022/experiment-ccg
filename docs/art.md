@@ -48,11 +48,13 @@ The [Human and Monster lineup](battle.jpg) uses DW's complete animated scenes. T
 
 ### Battle sizes
 
-The [size importer](../scripts/sync-sizes.ts) reads each Hades model's prefab scale. Robot and Undead models use that scale directly. For each DW replacement, the importer measures the silhouette of both models from each side of the desktop battle camera at 128 pixels per metre. It gives equal weight to idle and movement. The square root of the ratio of the two average areas gives one uniform scale for all four animations. A long spear or tail counts only where it fills pixels.
+The [size importer](../scripts/sync-sizes.ts) reads each Hades model's prefab scale. Robot and Undead models use that scale directly. For each DW replacement, the importer measures the silhouette of both models from each side of the desktop battle camera at 128 pixels per metre. It gives equal weight to idle and movement. A long spear or tail counts only where it fills pixels. The importer multiplies the DW rig’s current factor by the square root of the ratio of the two average areas to report a suggested factor. It leaves each DW unit at 1× in CCG.
 
 The battle uses each model’s `scale` at every star level. The imported `sizeScales` remain in the rig data for reference. The [stat bars](../src/Arena.tsx) show the same gold stars as the shop cards.
 
-For Griffin Rider and the three DW dragons, the importer also records [ground clearance](../src/flight.json) throughout each clip. The [rig](../src/scene/rig.ts) scales the body about that moving height so dives and landings follow the original animation. The [camera](../src/scene/view.ts) reserves space for both lead units to cast at once, including when three-star dragons advance later in the battle.
+To resize a unit, run `python -B Human/set_scale.py Monster/FireDragon/FireDragon-rigged.glb 1.624` from DW with Python and NumPy, substituting the rig and its absolute factor. This updates both files and adjusts ground speed or flight clearance. Run `npm run sync:dw` in CCG to repack the models and refresh the [camera bounds](../src/flight.json).
+
+For Griffin Rider and the three dragons, the animated GLB contains the complete flight path. The importer measures each flyer’s reach and height during idle, movement and attacks. The [camera](../src/scene/view.ts) reserves space for both lead units to cast at once, including when three-star dragons advance later in the battle.
 
 ### Hades models for Robot and Undead units
 

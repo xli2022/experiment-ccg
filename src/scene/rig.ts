@@ -12,7 +12,7 @@ import type { UnitId } from '../units.ts'
 export type RigId = keyof typeof profiles
 type Side = 0 | 1
 type Envelope = { space: Space; focus: number }
-const airborne: Partial<Record<RigId, Envelope & { levels: Record<string, number[]> }>> = flight
+const airborne: Partial<Record<RigId, Envelope>> = flight
 
 // Use the original node name from glTF. Three sanitizes dots and may append
 // a suffix when a weapon (e.g. Boomerang) has the same name as the scene.
@@ -86,9 +86,7 @@ export class Rig {
   constructor(id: RigId, glb: GLTF, skin: T.Texture | null, team: Side = 0) {
     this.id = id
     const spec = this.spec = profiles[id]
-    const body = clone(glb.scene)
-    const hover = airborne[id]
-    const model = this.scene = hover ? new T.Group().add(body) : body
+    const model = this.scene = clone(glb.scene)
     const socket = sockets[id]
     let muzzle: T.Object3D | undefined
     model.scale.setScalar(spec.scale)
@@ -109,17 +107,8 @@ export class Rig {
       node.frustumCulled = false
     })
     this.muzzle = muzzle
-    this.mixer = new T.AnimationMixer(body)
+    this.mixer = new T.AnimationMixer(model)
     const bind = (clip: T.AnimationClip) => {
-      if (hover) {
-        // Scale about the animated feet, leaving the outer pivot on the
-        // ground. The correction blends alongside the original pose.
-        const floor = hover.levels[clip.name]
-        const offset = new T.NumberKeyframeTrack('.position[y]',
-          floor.map((_, i) => clip.duration * i / (floor.length - 1)),
-          floor.map(y => y * (1/spec.scale - 1)))
-        clip = new T.AnimationClip(clip.name, clip.duration, [...clip.tracks, offset])
-      }
       const action = this.mixer.clipAction(clip)
       action.clampWhenFinished = true
       action.setLoop(T.LoopOnce, 1)
@@ -141,7 +130,7 @@ export class Rig {
 
     // DW flyers already have bounds from the flight path measurement,
     // including their reach during a dive. Other rigs use the idle cycle.
-    let envelope = hover ?? measured.get(glb)
+    let envelope = airborne[id] ?? measured.get(glb)
     if (!envelope) {
       this.pose('idle', 0)
       model.updateMatrixWorld(true)

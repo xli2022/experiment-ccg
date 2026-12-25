@@ -85,7 +85,13 @@ test('every recruit and the deployed Sentry use the correct rig, materials and a
       }
       const airborne = ['GriffinRider', 'DragonPup', 'IceDragon', 'FireDragon'].includes(id)
       assert.equal(rig.spec.altitude, 0, id)
-      assert.ok(rig.spec.scale > 0 && Number.isFinite(rig.spec.scale), id)
+      assert.equal(rig.spec.lift, 0, id)
+      assert.equal(rig.spec.scale, 1, id)
+      assert.ok(model.asset.extras?.battleScale > 0, id)
+      const speed = model.parser.json.animations[2].extras.speed
+      assert.ok('stride' in rig.spec, id)
+      if (airborne) assert.equal(rig.spec.stride, null, id)
+      else assert.ok(rig.spec.stride && Math.abs(rig.spec.stride - speed * model.animations[2].duration) < 1e-6, id)
       const height = clearance('idle', 0)
       assert.ok(airborne ? height > 1 && height < 2 : Math.abs(height) < .005, id)
       assert.ok(Math.abs(clearance('die', 1)) < .005, id)
@@ -298,13 +304,13 @@ test('weapons stay in their grips through a complete idle and return after an at
     ['BoneArcher', 'Bip001_L_Hand', 'Point003'],
   ]
   for (const [id, wrist, weapon] of grips) {
-    const rig = new Rig(id, await loadModel(id), new Texture())
+    const model = await loadModel(id)
+    const rig = new Rig(id, model, new Texture())
     const hand = rig.scene.getObjectByName(wrist)!, prop = rig.scene.getObjectByName(weapon)!
     rig.pose('idle', 0)
     const local = () => hand.worldToLocal(prop.getWorldPosition(new Vector3()))
-    // Check the DW animation in its authored metres, before the per-unit
-    // visual fit. Hades models already convert from file units to metres.
-    const scale = authored(id) ? rig.spec.scale : 1
+    // The hand constraints are specified in the DW rig's original bind space.
+    const scale = authored(id) ? model.asset.extras!.battleScale : 1
     const grip = local()
     const start = prop.getWorldPosition(new Vector3())
     let travel = 0
@@ -428,14 +434,19 @@ test('ranged attack sockets resolve close to the animated units at release', asy
   }
 })
 
-test('resizing flyers preserves the original clearance through dives and landings', async () => {
-  for (const id of ['GriffinRider', 'DragonPup', 'FireDragon', 'IceDragon'] as const) {
+test('DW flyers carry their full hover, dive and landing in the GLB', async () => {
+  // Mean clearance of the lowest visible point in idle and move. The
+  // griffin's wing tips can swing below its paws.
+  const hover = { GriffinRider: [1.426, 1.320], DragonPup: [1.242, 1.203],
+    FireDragon: [1.572, 1.611], IceDragon: [1.572, 1.611] }
+  for (const id of Object.keys(hover) as (keyof typeof hover)[]) {
     const glb = await loadModel(id)
     const rig = new Rig(id, glb, null)
     const original = new AnimationMixer(glb.scene)
     const space = rig.space()
     for (const clip of glb.animations) {
       const reference = original.clipAction(clip).play()
+      let clearance = 0
       for (let i = 0; i < 8; i++) {
         const phase = i / 8
         reference.time = phase * clip.duration
@@ -446,12 +457,17 @@ test('resizing flyers preserves the original clearance through dives and landing
         const raw = new Box3().setFromObject(glb.scene, true)
         const fitted = new Box3().setFromObject(rig.scene, true)
         const label = id + ' ' + clip.name + ' at ' + phase
-        assert.ok(Math.abs(fitted.min.y - raw.min.y) < .005, label)
-        assert.ok(Math.abs(fitted.getSize(new Vector3()).length() /
-          raw.getSize(new Vector3()).length() - rig.spec.scale) < .0001, label)
+        clearance += raw.min.y / 8
+        assert.equal(rig.scene.position.y, 0, label)
+        assert.ok(Math.abs(fitted.min.y - raw.min.y) < .0001, label)
+        assert.ok(fitted.getSize(new Vector3()).distanceTo(raw.getSize(new Vector3())) < .0001, label)
         if (clip.name === 'die') continue
         assert.ok(fitted.max.y <= space.top + .005, label)
         assert.ok(-fitted.min.z <= space.front + .005 && fitted.max.z <= space.back + .005, label)
+      }
+      if (clip.name === 'idle' || clip.name === 'move') {
+        const target = hover[id][clip.name === 'idle' ? 0 : 1]
+        assert.ok(Math.abs(clearance - target) < .01, id + ' ' + clip.name)
       }
       reference.stop()
     }

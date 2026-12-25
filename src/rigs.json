@@ -1,7 +1,7 @@
 {
   "Footman": {
     "source": "dw",
-    "scale": 0.715,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -26,11 +26,11 @@
     "die": "die",
     "strike": 0.28947368784294236,
     "special": null,
-    "stride": 2.1300000846385956
+    "stride": 1.522950060516596
   },
   "Archer": {
     "source": "dw",
-    "scale": 0.762,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -55,11 +55,11 @@
     "die": "die",
     "strike": 0.3333333333333333,
     "special": null,
-    "stride": 2.760000041127205
+    "stride": 2.1031200313389298
   },
   "Boomerang": {
     "source": "dw",
-    "scale": 0.946,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -84,11 +84,11 @@
     "die": "die",
     "strike": 0.17777777777777778,
     "special": null,
-    "stride": 3.0000000447034836
+    "stride": 2.8380000422894955
   },
   "DarkMage": {
     "source": "dw",
-    "scale": 0.925,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -113,11 +113,11 @@
     "die": "die",
     "strike": 0.5666666666666667,
     "special": null,
-    "stride": 3.240000048279762
+    "stride": 2.99700004465878
   },
   "IceMage": {
     "source": "dw",
-    "scale": 0.811,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -142,11 +142,11 @@
     "die": "die",
     "strike": 0.43333333333333335,
     "special": null,
-    "stride": 3.3200000494718553
+    "stride": 2.6925200401216745
   },
   "Valkyrie": {
     "source": "dw",
-    "scale": 0.986,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -171,11 +171,11 @@
     "die": "die",
     "strike": 0.4666666666666667,
     "special": null,
-    "stride": 2.600000038743019
+    "stride": 2.5636000382006165
   },
   "Blunderbuss": {
     "source": "dw",
-    "scale": 0.778,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -200,11 +200,11 @@
     "die": "die",
     "strike": 0.2888888888888889,
     "special": null,
-    "stride": 2.544000037908554
+    "stride": 1.9792320294928551
   },
   "Cleric": {
     "source": "dw",
-    "scale": 0.84,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -229,11 +229,11 @@
     "die": "die",
     "strike": 0.36666666666666664,
     "special": null,
-    "stride": 2.9680000442266463
+    "stride": 2.493120037150383
   },
   "Knight": {
     "source": "dw",
-    "scale": 0.86,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -258,11 +258,11 @@
     "die": "die",
     "strike": 0.36666666666666664,
     "special": null,
-    "stride": 2.732400108575821
+    "stride": 2.349864093375206
   },
   "GriffinRider": {
     "source": "dw",
-    "scale": 0.94,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -291,7 +291,7 @@
   },
   "FireMage": {
     "source": "dw",
-    "scale": 0.786,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -316,11 +316,11 @@
     "die": "die",
     "strike": 0.36666666666666664,
     "special": null,
-    "stride": 2.5600000381469727
+    "stride": 2.0121600299835207
   },
   "Sniper": {
     "source": "dw",
-    "scale": 0.791,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -345,7 +345,7 @@
     "die": "die",
     "strike": 0.23333333333333334,
     "special": null,
-    "stride": 3.240000048279762
+    "stride": 2.5628400381892917
   },
   "Boomwalker": {
     "scale": 0.0127,
@@ -682,7 +682,7 @@
   },
   "Alligator": {
     "source": "dw",
-    "scale": 1.113,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -707,11 +707,11 @@
     "die": "die",
     "strike": 0.40816326729211644,
     "special": null,
-    "stride": 0.5280000078678131
+    "stride": 0.587664008756876
   },
   "Squirrel": {
     "source": "dw",
-    "scale": 0.595,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -736,11 +736,11 @@
     "die": "die",
     "strike": 0.3333333333333333,
     "special": null,
-    "stride": 0.84
+    "stride": 0.4998
   },
   "ShadowWolf": {
     "source": "dw",
-    "scale": 0.994,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -765,11 +765,11 @@
     "die": "die",
     "strike": 0.478260879480546,
     "special": null,
-    "stride": 0.9440000140666961
+    "stride": 0.9383360139822959
   },
   "DragonPup": {
     "source": "dw",
-    "scale": 0.71,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -798,7 +798,7 @@
   },
   "Infector": {
     "source": "dw",
-    "scale": 0.804,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -823,11 +823,11 @@
     "die": "die",
     "strike": 0.48148149423638525,
     "special": null,
-    "stride": 0.48000002503395084
+    "stride": 0.3859200201272965
   },
   "Mushroom": {
     "source": "dw",
-    "scale": 1.003,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -852,11 +852,11 @@
     "die": "die",
     "strike": 0.23333333333333334,
     "special": null,
-    "stride": 2.346666717529297
+    "stride": 2.353706717681885
   },
   "Toad": {
     "source": "dw",
-    "scale": 0.696,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -881,11 +881,11 @@
     "die": "die",
     "strike": 0.28846153581636197,
     "special": null,
-    "stride": 1.280000066757202
+    "stride": 0.8908800464630128
   },
   "Spider": {
     "source": "dw",
-    "scale": 0.76,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -910,11 +910,11 @@
     "die": "die",
     "strike": 0.5,
     "special": null,
-    "stride": 0.7040000367164612
+    "stride": 0.5350400279045106
   },
   "SlimeGiant": {
     "source": "dw",
-    "scale": 0.957,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -939,11 +939,11 @@
     "die": "die",
     "strike": 0.3571428556223305,
     "special": null,
-    "stride": 0.4320000171661377
+    "stride": 0.41342401642799376
   },
   "Treant": {
     "source": "dw",
-    "scale": 1.271,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -968,11 +968,11 @@
     "die": "die",
     "strike": 0.5200000123977664,
     "special": null,
-    "stride": 1.3224999725818634
+    "stride": 1.6808974651515485
   },
   "FireDragon": {
     "source": "dw",
-    "scale": 1.624,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,
@@ -1001,7 +1001,7 @@
   },
   "IceDragon": {
     "source": "dw",
-    "scale": 1.809,
+    "scale": 1,
     "turn": true,
     "sizeScales": [
       1,

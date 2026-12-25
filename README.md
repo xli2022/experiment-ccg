@@ -133,7 +133,7 @@ Demo difficulty is set by `purchases` in [squads.ts](src/squads.ts), the number 
 
 ## Updating the portraits and models
 
-The [DW importer](scripts/sync-dw.ts) copies all 48 WebP portraits and packs the 24 Human and Monster models. From this directory, run `npm run sync:dw` for a checkout at `../../dw` or `npm run sync:dw -- path/to/dw`. It reads `<Faction>/<Unit>/<Unit>.webp` and `<Faction>/<Unit>/<Unit>-animated.glb`. It preserves the four clips and reads the strike cue and distance per stride from the animation metadata. Run `npm test`, `npm run build` and `npm run test:visuals` after an update.
+The [DW importer](scripts/sync-dw.ts) copies all 48 WebP portraits and packs the 24 Human and Monster models. From this directory, run `npm run sync:dw` for a checkout at `../../dw` or `npm run sync:dw -- path/to/dw`. It reads `<Faction>/<Unit>/<Unit>.webp` and `<Faction>/<Unit>/<Unit>-animated.glb`. It preserves the four clips, reads strike cues and strides, and measures the camera bounds for flying units. DW rigs already carry their battle sizes and flight paths. The importer sets their game scale to 1 and their lift to 0. Run `npm test`, `npm run build` and `npm run test:visuals` after an update.
 
 ## Hades integration
 
@@ -145,7 +145,7 @@ The same command copies the two original music MP3s into [public/music](public/m
 
 The [Hades importer](scripts/sync-models.ts) refreshes combat sizes and hit reactions in [rigs.json](src/rigs.json) while preserving the DW models and their cues. For Robot and Undead units it [refines the meshes](scripts/sculpt.ts), converts both team textures to WebP and records the prefab transforms and clips. It also imports Sentry’s deployed turret and the floor texture from Arena 6. Each combatant has an independent skeleton and animation mixer.
 
-After changing model proportions or animations in either project, run `npm run sync:sizes` (or `npm run sync:sizes -- path/to/hades`). The [size importer](scripts/sync-sizes.ts) compares the current CCG models with Hades and updates [rig scales](src/rigs.json) and [flight paths](src/flight.json).
+Use `npm run sync:sizes` (or `npm run sync:sizes -- path/to/hades`) to refresh the Hades scale data and [compare DW silhouettes](docs/art.md#battle-sizes). The command prints the current and suggested DW factors for review. Make permanent size adjustments in DW and rerun `npm run sync:dw`.
 
 The demo uses its own [stats and abilities](src/units.ts), [shop rules](src/game.ts) and [combat simulation](src/battle.ts). Older saved battles without an opponent snapshot keep their original seeded rival. The [renderer](src/scene/playback.ts) replays the simulation. The web build fetches models for the current matchup when battle begins.
 

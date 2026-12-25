@@ -2,16 +2,13 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import * as T from 'three'
-import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js'
-import { lens, lineupYaw, type Space } from '../src/scene/view.ts'
+import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
+import { load, sample } from './sample-model.ts'
+import { lens, lineupYaw } from '../src/scene/view.ts'
 import profiles from '../src/rigs.json' with { type: 'json' }
 
 const root = resolve(process.argv[2] ?? '../../hades', 'native/assets/battle/units')
 const read = (file: string) => JSON.parse(readFileSync(file, 'utf8'))
-const loader = new GLTFLoader().register(() => ({
-  name: 'EXT_texture_webp', loadTexture: async () => new T.Texture(),
-}))
-const load = (bytes: Uint8Array) => loader.parseAsync(Uint8Array.from(bytes).buffer, '')
 const view = new T.Matrix4().extractRotation(lens(1600, 900).camera.matrixWorldInverse)
 const cameras = [0, 1].map(side => view.clone().multiply(new T.Matrix4().makeRotationY(lineupYaw(side))))
 
@@ -56,20 +53,6 @@ function silhouette(scene: T.Object3D, camera: T.Matrix4, hidden: string[]) {
   return mask.reduce((sum, n) => sum + n, 0)
 }
 
-function sample(model: GLTF, clip: T.AnimationClip, count: number, measure: () => number) {
-  const mixer = new T.AnimationMixer(model.scene)
-  const action = mixer.clipAction(clip).setLoop(T.LoopOnce, 1).play()
-  action.clampWhenFinished = true
-  const values = Array.from({ length: count+1 }, (_, i) => {
-    action.time = clip.duration * i / count
-    mixer.update(0)
-    model.scene.updateMatrixWorld(true)
-    return measure()
-  })
-  mixer.stopAllAction()
-  return values
-}
-
 function area(model: GLTF, clip: string, hidden: string[] = []) {
   const motion = model.animations.find(a => a.name === clip)
   if (!motion) throw new Error('Missing size reference clip ' + clip)
@@ -85,7 +68,6 @@ function reference(model: GLTF, motion: Motion) {
   return area(model, motion.clip + (motion.frameRate ? '#loop' : '#pose0'), motion.hiddenMeshes)
 }
 
-const flight: Record<string, { levels: Record<string, number[]>; space: Space; focus: number }> = {}
 for (const [id, profile] of Object.entries(profiles)) {
   const folder = join(root, id)
   const unit = read(join(folder, 'unit.json'))
@@ -109,36 +91,12 @@ for (const [id, profile] of Object.entries(profiles)) {
   const pixels = area(dw, profile.idle) + area(dw, profile.move)
   const scale = Math.sqrt(target / pixels)
   if (!Number.isFinite(scale) || scale <= 0) throw new Error('Invalid visual size on ' + id)
-  profile.scale = Number(scale.toFixed(3))
-  console.log(id, profile.scale)
-
-  // Store the original clearance in metres. The game scales each airborne
-  // body about this moving height through dives, touchdown and recovery.
-  if (unit.altitude > 0) {
-    const levels: Record<string, number[]> = {}
-    const box = new T.Box3()
-    let front = 0, back = 0, top = 0, focus = 0
-    for (const clip of dw.animations) {
-      // Sample fast dives and landings more closely than looping flight.
-      const rate = clip.name === profile.die || clip.name === profile.attack ? 120 : 60
-      levels[clip.name] = sample(dw, clip, Math.round(clip.duration*rate), () => {
-        box.setFromObject(dw.scene, true)
-        const floor = box.min.y
-        const height = (box.max.y - floor) * profile.scale
-        if (clip.name === profile.idle && !focus) focus = floor + height/2
-        // Reserve space for the full wingspan and forward reach of a cast.
-        if (clip.name !== profile.die) {
-          front = Math.max(front, -box.min.z * profile.scale)
-          back = Math.max(back, box.max.z * profile.scale)
-          top = Math.max(top, floor + height)
-        }
-        return Number(floor.toFixed(3))
-      })
-    }
-    const up = (n: number) => Math.ceil(n*1000)/1000
-    flight[id] = { levels, space: { front: up(front), back: up(back), top: up(top) }, focus: up(focus) }
-  }
+  // Report the absolute DW rig factor for a future re-bake. Raster rounding
+  // or a manual adjustment in DW should never introduce a second game scale.
+  const baked = dw.asset.extras?.battleScale
+  if (!(typeof baked === 'number' && baked > 0)) throw new Error('Missing DW scale on ' + id)
+  profile.scale = 1
+  console.log(id, 'DW', baked, 'Hades fit', Number((baked * scale).toFixed(3)))
 }
 writeFileSync('src/rigs.json', JSON.stringify(profiles, null, 2) + '\n')
-writeFileSync('src/flight.json', JSON.stringify(flight, null, 2).replace(/\[[\d.,\s-]+\]/g, s => JSON.stringify(JSON.parse(s))) + '\n')
-console.log('Updated', Object.keys(profiles).length, 'rigs and', Object.keys(flight).length, 'flight profiles.')
+console.log('Updated Hades scales and checked DW silhouettes.')
